@@ -1,0 +1,203 @@
+{
+  "as_of_date": "2026-11-15",
+  "seed": 42,
+  "total_applications": 150,
+  "total_technologies": 43,
+  "total_dependencies": 463,
+  "duplicate_applications": [
+    {
+      "primary_id": "APP-001",
+      "primary_name": "Core Payment Gateway",
+      "duplicate_id": "APP-141",
+      "duplicate_name": "Core Payments Gateway"
+    },
+    {
+      "primary_id": "APP-002",
+      "primary_name": "Enterprise Identity Provider",
+      "duplicate_id": "APP-142",
+      "duplicate_name": "Enterprise IdP / Identity Provider"
+    },
+    {
+      "primary_id": "APP-003",
+      "primary_name": "Customer Master Repository",
+      "duplicate_id": "APP-143",
+      "duplicate_name": "Customer Master Repo"
+    },
+    {
+      "primary_id": "APP-004",
+      "primary_name": "Reporting Data Warehouse",
+      "duplicate_id": "APP-144",
+      "duplicate_name": "Reporting Datawarehouse"
+    },
+    {
+      "primary_id": "APP-005",
+      "primary_name": "Regional Debit Card Management System",
+      "duplicate_id": "APP-145",
+      "duplicate_name": "Regional-Debit-Card-Management-System"
+    },
+    {
+      "primary_id": "APP-006",
+      "primary_name": "Technology Operations Core Payment Gateway",
+      "duplicate_id": "APP-146",
+      "duplicate_name": "Technology Operations Core Payment Gateway v1"
+    },
+    {
+      "primary_id": "APP-007",
+      "primary_name": "Enterprise Retail Mobile Banking App",
+      "duplicate_id": "APP-147",
+      "duplicate_name": "Enterprise Retail Mobile Banking App"
+    },
+    {
+      "primary_id": "APP-008",
+      "primary_name": "Regional Fixed Income Pricing Engine",
+      "duplicate_id": "APP-148",
+      "duplicate_name": "Regional Fixed Income Pricing Engine"
+    },
+    {
+      "primary_id": "APP-009",
+      "primary_name": "Digital Credit Risk Scoring Engine",
+      "duplicate_id": "APP-149",
+      "duplicate_name": "Digital Credit Risk Scoring Engine"
+    },
+    {
+      "primary_id": "APP-010",
+      "primary_name": "Regional ATM Network Controller",
+      "duplicate_id": "APP-150",
+      "duplicate_name": "Regional ATM Network Controller"
+    }
+  ],
+  "missing_owner_applications": [
+    {
+      "id": "APP-011",
+      "name": "Global Audit Evidence Vault",
+      "business_unit": "Risk",
+      "criticality": "Tier 1"
+    },
+    {
+      "id": "APP-012",
+      "name": "Automated FX Algorithmic Trading Desk",
+      "business_unit": "Technology Operations",
+      "criticality": "Tier 2"
+    },
+    {
+      "id": "APP-013",
+      "name": "NextGen Debit Card Management System",
+      "business_unit": "Technology Operations",
+      "criticality": "Tier 4"
+    },
+    {
+      "id": "APP-014",
+      "name": "Omni IT Infrastructure Monitor",
+      "business_unit": "Technology Operations",
+      "criticality": "Tier 4"
+    },
+    {
+      "id": "APP-015",
+      "name": "Digital Equity Derivatives Analytics",
+      "business_unit": "Compliance",
+      "criticality": "Tier 4"
+    },
+    {
+      "id": "APP-016",
+      "name": "Regional Corporate Treasury Portal",
+      "business_unit": "Finance",
+      "criticality": "Tier 2"
+    },
+    {
+      "id": "APP-017",
+      "name": "Global Fraud Detection Engine",
+      "business_unit": "Corporate Banking",
+      "criticality": "Tier 2"
+    },
+    {
+      "id": "APP-018",
+      "name": "Regional Audit Evidence Vault",
+      "business_unit": "Markets",
+      "criticality": "Tier 2"
+    },
+    {
+      "id": "APP-019",
+      "name": "Enterprise Debit Card Management System",
+      "business_unit": "Finance",
+      "criticality": "Tier 4"
+    },
+    {
+      "id": "APP-020",
+      "name": "Global Regulatory Capital Reporting",
+      "business_unit": "Risk",
+      "criticality": "Tier 1"
+    }
+  ],
+  "lifecycle_contradictions": [
+    {
+      "id": "APP-021",
+      "name": "Regional Regulatory Capital Reporting",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2025-12-16",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-022",
+      "name": "Compliance Reporting Data Warehouse",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2023-03-03",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-023",
+      "name": "Regional Regulatory Capital Reporting 23",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2025-01-10",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-024",
+      "name": "Regional Client Onboarding KYC",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2023-01-26",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-025",
+      "name": "NextGen FX Algorithmic Trading Desk",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2023-01-11",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-026",
+      "name": "Enterprise General Ledger Financials",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2024-09-13",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-027",
+      "name": "Omni Trade Settlement Clearing",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2025-05-02",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-028",
+      "name": "Global Credit Risk Scoring Engine",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2023-05-12",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-029",
+      "name": "Omni Mortgage Loan Origination",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2022-11-11",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "APP-030",
+      "name": "Digital Trade Settlement Clearing",
+      "lifecycle_status": "Adopt",
+      "end_of_life_date": "2024-02-26",
+      "as_of_date": "2026-11-15"
+    }
+  ]
+}
