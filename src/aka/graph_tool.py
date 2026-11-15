@@ -100,6 +100,34 @@ class GraphTool:
                 "candidates": [{"id": matched_id, "name": self.app_metadata[matched_id]["name"], "score": 1.0}],
             }
 
+        # Check if any application name or ID is contained as a substring inside the query
+        contained_matches = []
+        for app_id, meta in self.app_metadata.items():
+            name = meta["name"]
+            if name.lower() in q_lower or app_id.lower() in q_lower:
+                contained_matches.append((len(name), app_id, name))
+        if contained_matches:
+            # Sort by longest matching name to avoid partial collisions
+            contained_matches.sort(key=lambda x: x[0], reverse=True)
+            best_contained = contained_matches[0]
+            # Check if there are other candidates of equal length (e.g. spelling variants)
+            same_length = [m for m in contained_matches if m[0] == best_contained[0]]
+            if len(same_length) == 1:
+                return {
+                    "status": "resolved",
+                    "app_id": best_contained[1],
+                    "app_name": best_contained[2],
+                    "candidates": [{"id": best_contained[1], "name": best_contained[2], "score": 1.0}],
+                }
+            else:
+                return {
+                    "status": "ambiguous",
+                    "app_id": None,
+                    "app_name": None,
+                    "candidates": [{"id": m[1], "name": m[2], "score": 1.0} for m in same_length],
+                    "message": f"Ambiguous application reference in query: " + ", ".join([f"{m[2]} ({m[1]})" for m in same_length]),
+                }
+
         # Fuzzy match across all names and IDs
         scores: List[Tuple[float, str, str]] = []
         for app_id, meta in self.app_metadata.items():
