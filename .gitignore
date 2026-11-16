@@ -35,6 +35,7 @@ myenv/
 data/*.db
 data/*.sqlite3
 data/*.sqlite
+data/*.jsonl
 data/index/
 data/cache/
 
