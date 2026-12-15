@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     vllm_base_url: str = "http://localhost:8000/v1"
     vllm_api_key: str = "dummy"
     llm_model: str = "Qwen/Qwen2.5-7B-Instruct"
+    llm_max_retries: int = 0
 
     # Embeddings & Reranker models
     embedding_model: str = "BAAI/bge-m3"

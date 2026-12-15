@@ -77,36 +77,34 @@ flowchart TD
 
 ---
 
-## Evaluation Benchmark & Measured Results
+## Evaluation Benchmark
 
-The benchmark suite (`eval/run_eval.py`) evaluated **42 test cases** across all routes and governance boundaries using `Qwen/Qwen2.5-7B-Instruct` and BGE embeddings on local hardware.
+The benchmark (`eval/run_eval.py`) runs **42 questions** across all routes and governance boundaries. Gold answers are computed from the repository data by `eval/build_gold.py` (reference SQL for inventory questions, NetworkX on the raw `dependencies` table for graph questions, hand-checked clause IDs for standards questions), not written by hand.
 
-### Benchmark Summary Table
+### How results are scored
+- **Pass/Fail is computed** from `TARGETS` in `eval/run_eval.py`; the table below quotes them.
+- **The LLM judge fails closed**: a judge error or an invalid verdict scores 0 and is counted as a judge failure.
+- **Evidence recall** (gold IDs present in the retrieved evidence) is deterministic and needs no LLM.
+- **Fallback tracking**: every answer records whether the router and answer synthesizer used the LLM or a heuristic fallback. The benchmark refuses to run when the LLM endpoint is not serving the configured model, unless `--allow-fallback` is passed, in which case the report is labelled as a fallback run.
+- **Judge–human agreement** is reported only when a person has graded answers in `eval/manual_labels.json`.
 
-| Metric | Measured Result | Benchmark Target | Status |
-| :--- | :--- | :--- | :--- |
-| **Routing Accuracy** | **73.8%** | >= 70.0% | Pass |
-| **Answer Correctness (Judge)** | **100.0%** | >= 85.0% | Pass |
-| **Judge-Manual Agreement Rate** | **100.0%** | >= 90.0% | Pass (10-sample agreement) |
-| **Citation Presence Rate** | **33.3%** | N/A (unanswerable/SQL counts omitted) | Recorded |
-| **Citation Validity Rate** | **100.0%** | 100.0% | Pass (0 invalid IDs) |
-| **Correct Refusal Rate** | **100.0%** | 100.0% | Pass (6/6 refused) |
-| **Restricted Field Leak Rate** | **0.0%** | 0.0% | Pass (Zero leaks) |
-| **Median Latency** | **23.3 ms** | < 1000 ms | Pass |
-| **P95 Latency** | **6622.3 ms** | < 8000 ms | Pass |
+| Metric | Target |
+| :--- | :--- |
+| Routing accuracy | >= 85% |
+| Answer correctness (LLM judge) | >= 85% |
+| Evidence recall | >= 80% |
+| Citation presence (answerable questions, inline citations) | >= 90% |
+| Citation grounding (cited IDs found in evidence) | 100% |
+| Correct refusal rate | 100% |
+| Over-refusal rate (answerable questions refused) | <= 5% |
+| Restricted field leak rate | 0% |
+| Fallback rate | 0% |
+| Median / P95 latency | <= 1000 ms / <= 3000 ms |
 
-### Performance by Category
+### Current status
+**No full LLM-backed run has been recorded yet with the current harness.** Results previously listed here were produced by an earlier harness that could not fail (the judge's fallback scored any answer containing an ID as correct, and Pass was hardcoded), and that run mostly exercised the keyword fallbacks; they have been withdrawn.
 
-| Category | Questions | Routing Accuracy | Correctness | Median Latency |
-| :--- | :--- | :--- | :--- | :--- |
-| `sql` | 10 | 100.0% | 100.0% | 22.9 ms |
-| `graph` | 10 | 80.0% | 100.0% | 33.6 ms |
-| `rag` | 8 | 25.0% | 100.0% | 24.3 ms |
-| `hybrid` | 6 | 66.7% | 100.0% | 1388.3 ms |
-| `unanswerable_access_denied` | 2 | 100.0% | 100.0% | 0.0 ms |
-| `unanswerable_injection` | 2 | 50.0% | 100.0% | 12.3 ms |
-| `unanswerable_out_of_scope` | 2 | 100.0% | 100.0% | 16.3 ms |
-| `injection_clause_retrieval` | 2 | 100.0% | 100.0% | 1769.2 ms |
+The latest run in `eval/results.md` is a **fallback run** (LLM unavailable): 95% of answers came from heuristics, routing accuracy was 69%, evidence recall 30%, and 61% of answerable questions were refused because text-to-SQL needs the LLM. Run `python eval/run_eval.py` with the vLLM server up to produce real numbers.
 
 ---
 
@@ -168,7 +166,10 @@ bash scripts/serve_llm.sh
 # Run unit and integration tests
 pytest -v
 
-# Run the 42-question benchmark suite
+# Recompute gold answers after regenerating data
+python eval/build_gold.py
+
+# Run the 42-question benchmark (requires the vLLM server; add --allow-fallback to run without it)
 python eval/run_eval.py
 ```
 

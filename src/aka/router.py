@@ -41,6 +41,8 @@ class RouterOutput(BaseModel):
     reasoning_summary: str = Field(
         description="Exactly one concise sentence explaining why this route was selected"
     )
+    # Set by the Router, never trusted from LLM output: "llm" or "heuristic" (fallback)
+    source: Literal["llm", "heuristic"] = Field(default="llm", exclude=True)
 
 
 ROUTER_SYSTEM_PROMPT = """You are an expert Enterprise Architecture query router.
@@ -223,6 +225,11 @@ class Router:
             reasoning_summary="Query requests repository data or quantitative statistics.",
         )
 
+    def _heuristic(self, question: str) -> RouterOutput:
+        output = self._fallback_heuristic_route(question)
+        output.source = "heuristic"
+        return output
+
     def route_query(self, question: str) -> RouterOutput:
         """Route user query via LLM call at temperature 0 with Pydantic validation and 1 retry."""
         few_shots_text = ""
@@ -236,8 +243,10 @@ class Router:
         ]
 
         # Call LLM
+        response = ""
         for attempt in range(2):
             try:
+                response = ""
                 response = llm_client.chat_completion(
                     messages=messages,
                     temperature=0.0,
@@ -250,22 +259,24 @@ class Router:
                 raw_json = match.group(1) if match else response.strip()
 
                 parsed = json.loads(raw_json)
+                parsed.pop("source", None)
                 output = RouterOutput.model_validate(parsed)
+                output.source = "llm"
                 return output
 
             except Exception as e:
                 logger.warning(f"Router attempt {attempt + 1} failed: {e}")
                 if attempt == 0:
-                    messages.append({"role": "assistant", "content": response if 'response' in locals() else ""})
+                    messages.append({"role": "assistant", "content": response})
                     messages.append({
                         "role": "user",
                         "content": f"Output validation failed with error: {e}. Output ONLY valid JSON adhering to the specified schema.",
                     })
                 else:
                     logger.error("Router LLM failed both attempts. Falling back to heuristic router.")
-                    return self._fallback_heuristic_route(question)
+                    return self._heuristic(question)
 
-        return self._fallback_heuristic_route(question)
+        return self._heuristic(question)
 
 
 # Global singleton

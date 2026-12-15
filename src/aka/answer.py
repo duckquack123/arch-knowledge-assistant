@@ -2,7 +2,7 @@
 import json
 import logging
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from aka.config import settings
 from aka.llm import llm_client
@@ -149,15 +149,31 @@ class AnswerSynthesizer:
         evidence: Dict[str, Any],
         access_denied_message: Optional[str] = None,
     ) -> str:
-        """Synthesize final answer from evidence using local LLM, or fallback heuristic."""
+        """Synthesize final answer text (see `synthesize` for the answer's source)."""
+        return self.synthesize(question, route, evidence, access_denied_message)[0]
+
+    def synthesize(
+        self,
+        question: str,
+        route: str,
+        evidence: Dict[str, Any],
+        access_denied_message: Optional[str] = None,
+    ) -> Tuple[str, str]:
+        """Synthesize final answer from evidence.
+
+        Returns (answer, source) where source is:
+          "llm"           - written by the LLM from the evidence
+          "fallback"      - LLM call failed; deterministic template formatter used
+          "deterministic" - no LLM needed (access denied, out of scope, empty evidence)
+        """
         if access_denied_message:
-            return access_denied_message
+            return access_denied_message, "deterministic"
 
         if route == "out_of_scope":
             return (
                 "I am the Architecture Knowledge Assistant, specialized in enterprise applications, "
                 "dependencies, technologies, and architecture standards. This question is outside my repository scope."
-            )
+            ), "deterministic"
 
         # Check if evidence has substantive data
         has_data = False
@@ -178,7 +194,7 @@ class AnswerSynthesizer:
 
         if not has_data:
             searched_str = ", ".join(searched) if searched else "the enterprise repository"
-            return f"I could not find this in the repository. Searched: {searched_str}."
+            return f"I could not find this in the repository. Searched: {searched_str}.", "deterministic"
 
         # Prepare evidence JSON string
         evidence_str = json.dumps(evidence, indent=2)
@@ -201,9 +217,9 @@ class AnswerSynthesizer:
                 temperature=0.0,
                 max_tokens=600,
             )
-            # Extra safety check against prompt injection in output:
-            # If answer contains injected command text or leaked internal email addresses, sanitize
-            return answer.strip()
+            # TODO: output-side leak filter (restricted fields are masked upstream, but the
+            # answer text itself is not yet checked).
+            return answer.strip(), "llm"
         except Exception as e:
             logger.warning(f"LLM Answer synthesis failed: {e}. Falling back to structured heuristic.")
             return self._fallback_synthesis(
@@ -211,7 +227,7 @@ class AnswerSynthesizer:
                 route=route,
                 evidence=evidence,
                 access_denied_message=access_denied_message,
-            )
+            ), "fallback"
 
 
 # Global singleton

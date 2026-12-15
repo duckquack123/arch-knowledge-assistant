@@ -31,7 +31,7 @@ class ArchitecturePipeline:
     def process(self, question: str, role: str = "architect") -> Dict[str, Any]:
         """Execute complete query lifecycle: Governance -> Router -> Tools -> Synthesis -> Audit."""
         start_time = time.time()
-        role = role.lower() if role in settings.roles else "viewer"
+        role = role.lower() if role and role.lower() in settings.roles else "viewer"
 
         # 1. Pre-execution Governance Check
         denied_check = self.governance.check_access_intent(question, role=role)
@@ -61,6 +61,7 @@ class ArchitecturePipeline:
                 "answer": denied_check["message"],
                 "refusal_flag": True,
                 "latency_ms": latency_ms,
+                "llm_usage": {"router": "not_called", "answer": "deterministic"},
             }
 
         # 2. Router Decision
@@ -166,6 +167,8 @@ class ArchitecturePipeline:
             if sql_res.get("status") == "access_denied":
                 refusal_flag = True
                 access_denied_message = sql_res.get("message")
+            elif sql_res.get("status") == "refusal":
+                refusal_flag = True
 
         # 4. Data Layer Sanitization
         sanitized_evidence = self.governance.sanitize_evidence(raw_evidence, role=role)
@@ -178,7 +181,7 @@ class ArchitecturePipeline:
         evidence_ids = sorted(list(set(evidence_ids)))
 
         # 6. Answer Synthesis
-        answer = self.synthesizer.synthesize_answer(
+        answer, answer_source = self.synthesizer.synthesize(
             question=question,
             route=route,
             evidence=sanitized_evidence,
@@ -216,6 +219,7 @@ class ArchitecturePipeline:
             "answer": answer,
             "refusal_flag": refusal_flag,
             "latency_ms": latency_ms,
+            "llm_usage": {"router": route_decision.source, "answer": answer_source},
         }
 
 
