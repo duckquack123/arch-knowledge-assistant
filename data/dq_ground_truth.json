@@ -199,5 +199,91 @@
       "end_of_life_date": "2024-02-26",
       "as_of_date": "2026-11-15"
     }
+  ],
+  "approved_past_vendor_support": [
+    {
+      "id": "TECH-002",
+      "name": "Java 17",
+      "status": "Approved",
+      "support_end_date": "2026-09-30",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-006",
+      "name": "Python 3.10",
+      "status": "Approved",
+      "support_end_date": "2026-10-01",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-009",
+      "name": "Go",
+      "status": "Approved",
+      "support_end_date": "2025-02-11",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-019",
+      "name": "MongoDB 6.0",
+      "status": "Approved",
+      "support_end_date": "2025-07-31",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-021",
+      "name": "Apache Kafka 3.6",
+      "status": "Approved",
+      "support_end_date": "2024-02-27",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-023",
+      "name": "RabbitMQ 3.12",
+      "status": "Approved",
+      "support_end_date": "2024-02-29",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-027",
+      "name": "Spring Boot 3.2",
+      "status": "Approved",
+      "support_end_date": "2024-12-31",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-029",
+      "name": "Django 4.2",
+      "status": "Approved",
+      "support_end_date": "2026-04-07",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-033",
+      "name": "Angular 17",
+      "status": "Approved",
+      "support_end_date": "2025-05-15",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-035",
+      "name": "Node.js 18",
+      "status": "Approved",
+      "support_end_date": "2025-04-30",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-036",
+      "name": "Node.js 20",
+      "status": "Approved",
+      "support_end_date": "2026-04-30",
+      "as_of_date": "2026-11-15"
+    },
+    {
+      "id": "TECH-043",
+      "name": "Kubernetes",
+      "status": "Approved",
+      "support_end_date": "2024-10-28",
+      "as_of_date": "2026-11-15"
+    }
   ]
 }

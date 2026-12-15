@@ -1,0 +1,858 @@
+{
+  "source": "https://endoflife.date",
+  "license": "MIT (https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE)",
+  "fetched_at": "2026-12-14T16:31:47+00:00",
+  "notes": "version and support_end_date are real vendor lifecycle data; status is the synthetic organization's policy classification; support_end_date is null when no end date is announced.",
+  "technologies": [
+    {
+      "id": "TECH-001",
+      "name": "Java 11",
+      "category": "Language",
+      "vendor": "Oracle",
+      "status": "Deprecated",
+      "version": "11.0.33.0.3",
+      "support_end_date": "2023-09-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "oracle-jdk",
+        "cycle": "11",
+        "release_date": "2018-09-25",
+        "active_support_end": null,
+        "eol": "2023-09-30",
+        "extended_support_end": "2032-01-31",
+        "link": null,
+        "url": "https://endoflife.date/oracle-jdk"
+      }
+    },
+    {
+      "id": "TECH-002",
+      "name": "Java 17",
+      "category": "Language",
+      "vendor": "Oracle",
+      "status": "Approved",
+      "version": "17.0.21.0.3",
+      "support_end_date": "2026-09-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "oracle-jdk",
+        "cycle": "17",
+        "release_date": "2021-09-14",
+        "active_support_end": null,
+        "eol": "2026-09-30",
+        "extended_support_end": "2029-09-30",
+        "link": null,
+        "url": "https://endoflife.date/oracle-jdk"
+      }
+    },
+    {
+      "id": "TECH-003",
+      "name": "Java 21",
+      "category": "Language",
+      "vendor": "Oracle",
+      "status": "Approved",
+      "version": "21.0.13.0.3",
+      "support_end_date": "2028-09-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "oracle-jdk",
+        "cycle": "21",
+        "release_date": "2023-09-19",
+        "active_support_end": null,
+        "eol": "2028-09-30",
+        "extended_support_end": "2031-09-30",
+        "link": null,
+        "url": "https://endoflife.date/oracle-jdk"
+      }
+    },
+    {
+      "id": "TECH-004",
+      "name": "Java 8",
+      "category": "Language",
+      "vendor": "Oracle",
+      "status": "Prohibited",
+      "version": "8u511b33",
+      "support_end_date": "2022-03-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "oracle-jdk",
+        "cycle": "8",
+        "release_date": "2014-03-18",
+        "active_support_end": null,
+        "eol": "2022-03-31",
+        "extended_support_end": "2030-12-31",
+        "link": null,
+        "url": "https://endoflife.date/oracle-jdk"
+      }
+    },
+    {
+      "id": "TECH-005",
+      "name": "Python 3.8",
+      "category": "Language",
+      "vendor": "Python Software Foundation",
+      "status": "Deprecated",
+      "version": "3.8.20",
+      "support_end_date": "2024-10-07",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "python",
+        "cycle": "3.8",
+        "release_date": "2019-10-14",
+        "active_support_end": "2021-05-03",
+        "eol": "2024-10-07",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/python"
+      }
+    },
+    {
+      "id": "TECH-006",
+      "name": "Python 3.10",
+      "category": "Language",
+      "vendor": "Python Software Foundation",
+      "status": "Approved",
+      "version": "3.10.22",
+      "support_end_date": "2026-10-01",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "python",
+        "cycle": "3.10",
+        "release_date": "2021-10-04",
+        "active_support_end": "2023-04-05",
+        "eol": "2026-10-01",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/python"
+      }
+    },
+    {
+      "id": "TECH-007",
+      "name": "Python 3.11",
+      "category": "Language",
+      "vendor": "Python Software Foundation",
+      "status": "Approved",
+      "version": "3.11.18",
+      "support_end_date": "2027-10-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "python",
+        "cycle": "3.11",
+        "release_date": "2022-10-24",
+        "active_support_end": "2024-04-01",
+        "eol": "2027-10-31",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/python"
+      }
+    },
+    {
+      "id": "TECH-008",
+      "name": "TypeScript",
+      "category": "Language",
+      "vendor": "Microsoft",
+      "status": "Approved",
+      "version": "5.3.3",
+      "support_end_date": null,
+      "source": "curated (not tracked by endoflife.date)"
+    },
+    {
+      "id": "TECH-009",
+      "name": "Go",
+      "category": "Language",
+      "vendor": "Google",
+      "status": "Approved",
+      "version": "1.22.12",
+      "support_end_date": "2025-02-11",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "go",
+        "cycle": "1.22",
+        "release_date": "2024-02-06",
+        "active_support_end": null,
+        "eol": "2025-02-11",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/go"
+      }
+    },
+    {
+      "id": "TECH-010",
+      "name": "Oracle 12c",
+      "category": "Database",
+      "vendor": "Oracle",
+      "status": "Prohibited",
+      "version": "12.2",
+      "support_end_date": "2022-03-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "oracle-database",
+        "cycle": "12.2",
+        "release_date": "2017-03-01",
+        "active_support_end": null,
+        "eol": "2022-03-31",
+        "extended_support_end": false,
+        "link": "https://docs.oracle.com/en/database/oracle/oracle-database/12.2/whats-new.html",
+        "url": "https://endoflife.date/oracle-database"
+      }
+    },
+    {
+      "id": "TECH-011",
+      "name": "Oracle 19c",
+      "category": "Database",
+      "vendor": "Oracle",
+      "status": "Approved",
+      "version": "19",
+      "support_end_date": "2029-12-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "oracle-database",
+        "cycle": "19",
+        "release_date": "2019-04-25",
+        "active_support_end": null,
+        "eol": "2029-12-31",
+        "extended_support_end": "2032-12-31",
+        "link": "https://docs.oracle.com/en/database/oracle/oracle-database/19/whats-new.html",
+        "url": "https://endoflife.date/oracle-database"
+      }
+    },
+    {
+      "id": "TECH-012",
+      "name": "PostgreSQL 12",
+      "category": "Database",
+      "vendor": "PostgreSQL Global Dev Group",
+      "status": "Deprecated",
+      "version": "12.22",
+      "support_end_date": "2024-11-21",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "postgresql",
+        "cycle": "12",
+        "release_date": "2019-10-03",
+        "active_support_end": null,
+        "eol": "2024-11-21",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/postgresql"
+      }
+    },
+    {
+      "id": "TECH-013",
+      "name": "PostgreSQL 15",
+      "category": "Database",
+      "vendor": "PostgreSQL Global Dev Group",
+      "status": "Approved",
+      "version": "15.20",
+      "support_end_date": "2027-11-11",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "postgresql",
+        "cycle": "15",
+        "release_date": "2022-10-13",
+        "active_support_end": null,
+        "eol": "2027-11-11",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/postgresql"
+      }
+    },
+    {
+      "id": "TECH-014",
+      "name": "PostgreSQL 16",
+      "category": "Database",
+      "vendor": "PostgreSQL Global Dev Group",
+      "status": "Approved",
+      "version": "16.16",
+      "support_end_date": "2028-11-09",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "postgresql",
+        "cycle": "16",
+        "release_date": "2023-09-14",
+        "active_support_end": null,
+        "eol": "2028-11-09",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/postgresql"
+      }
+    },
+    {
+      "id": "TECH-015",
+      "name": "Microsoft SQL Server 2012",
+      "category": "Database",
+      "vendor": "Microsoft",
+      "status": "Prohibited",
+      "version": "11.0.7512.11",
+      "support_end_date": "2022-07-12",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "mssqlserver",
+        "cycle": "11.0-sp4",
+        "release_date": "2017-10-05",
+        "active_support_end": "2022-07-12",
+        "eol": "2022-07-12",
+        "extended_support_end": "2025-07-08",
+        "link": "https://support.microsoft.com/help/5021123",
+        "url": "https://endoflife.date/mssqlserver"
+      }
+    },
+    {
+      "id": "TECH-016",
+      "name": "Microsoft SQL Server 2019",
+      "category": "Database",
+      "vendor": "Microsoft",
+      "status": "Approved",
+      "version": "15.0.4520.7",
+      "support_end_date": "2030-01-08",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "mssqlserver",
+        "cycle": "15.0",
+        "release_date": "2019-11-04",
+        "active_support_end": "2025-02-28",
+        "eol": "2030-01-08",
+        "extended_support_end": false,
+        "link": "https://support.microsoft.com/help/5136060",
+        "url": "https://endoflife.date/mssqlserver"
+      }
+    },
+    {
+      "id": "TECH-017",
+      "name": "Redis",
+      "category": "Database",
+      "vendor": "Redis Ltd",
+      "status": "Approved",
+      "version": "7.2.17",
+      "support_end_date": "2029-12-01",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "redis",
+        "cycle": "7.2",
+        "release_date": "2023-08-15",
+        "active_support_end": "2024-07-29",
+        "eol": "2029-12-01",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/redis"
+      }
+    },
+    {
+      "id": "TECH-018",
+      "name": "MongoDB 4.4",
+      "category": "Database",
+      "vendor": "MongoDB Inc",
+      "status": "Deprecated",
+      "version": "4.4.32",
+      "support_end_date": "2024-02-29",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "mongodb",
+        "cycle": "4.4",
+        "release_date": "2020-07-31",
+        "active_support_end": null,
+        "eol": "2024-02-29",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/mongodb"
+      }
+    },
+    {
+      "id": "TECH-019",
+      "name": "MongoDB 6.0",
+      "category": "Database",
+      "vendor": "MongoDB Inc",
+      "status": "Approved",
+      "version": "6.0.30",
+      "support_end_date": "2025-07-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "mongodb",
+        "cycle": "6.0",
+        "release_date": "2022-07-31",
+        "active_support_end": null,
+        "eol": "2025-07-31",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/mongodb"
+      }
+    },
+    {
+      "id": "TECH-020",
+      "name": "Apache Kafka 2.8",
+      "category": "Middleware",
+      "vendor": "Apache Software Foundation",
+      "status": "Deprecated",
+      "version": "2.8.2",
+      "support_end_date": "2022-09-19",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "apache-kafka",
+        "cycle": "2.8",
+        "release_date": "2021-04-18",
+        "active_support_end": null,
+        "eol": "2022-09-19",
+        "extended_support_end": "2023-06-08",
+        "link": "https://archive.apache.org/dist/kafka/__LATEST__/RELEASE_NOTES.html",
+        "url": "https://endoflife.date/apache-kafka"
+      }
+    },
+    {
+      "id": "TECH-021",
+      "name": "Apache Kafka 3.6",
+      "category": "Middleware",
+      "vendor": "Apache Software Foundation",
+      "status": "Approved",
+      "version": "3.6.2",
+      "support_end_date": "2024-02-27",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "apache-kafka",
+        "cycle": "3.6",
+        "release_date": "2023-10-03",
+        "active_support_end": null,
+        "eol": "2024-02-27",
+        "extended_support_end": "2026-02-09",
+        "link": "https://archive.apache.org/dist/kafka/__LATEST__/RELEASE_NOTES.html",
+        "url": "https://endoflife.date/apache-kafka"
+      }
+    },
+    {
+      "id": "TECH-022",
+      "name": "RabbitMQ 3.8",
+      "category": "Middleware",
+      "vendor": "Broadcom",
+      "status": "Prohibited",
+      "version": "3.8.35",
+      "support_end_date": "2022-07-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "rabbitmq",
+        "cycle": "3.8",
+        "release_date": "2019-10-01",
+        "active_support_end": null,
+        "eol": "2022-07-31",
+        "extended_support_end": "2022-07-31",
+        "link": null,
+        "url": "https://endoflife.date/rabbitmq"
+      }
+    },
+    {
+      "id": "TECH-023",
+      "name": "RabbitMQ 3.12",
+      "category": "Middleware",
+      "vendor": "Broadcom",
+      "status": "Approved",
+      "version": "3.12.14",
+      "support_end_date": "2024-02-29",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "rabbitmq",
+        "cycle": "3.12",
+        "release_date": "2023-06-01",
+        "active_support_end": null,
+        "eol": "2024-02-29",
+        "extended_support_end": "2025-06-30",
+        "link": null,
+        "url": "https://endoflife.date/rabbitmq"
+      }
+    },
+    {
+      "id": "TECH-024",
+      "name": "IBM MQ 9.1",
+      "category": "Middleware",
+      "vendor": "IBM",
+      "status": "Deprecated",
+      "version": "9.1",
+      "support_end_date": "2023-09-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "ibm-mq",
+        "cycle": "9.1",
+        "release_date": "2018-07-23",
+        "active_support_end": null,
+        "eol": "2023-09-30",
+        "extended_support_end": "2027-09-30",
+        "link": null,
+        "url": "https://endoflife.date/ibm-mq"
+      }
+    },
+    {
+      "id": "TECH-025",
+      "name": "IBM MQ 9.3",
+      "category": "Middleware",
+      "vendor": "IBM",
+      "status": "Approved",
+      "version": "9.3",
+      "support_end_date": "2027-09-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "ibm-mq",
+        "cycle": "9.3",
+        "release_date": "2022-06-23",
+        "active_support_end": null,
+        "eol": "2027-09-30",
+        "extended_support_end": "2031-09-30",
+        "link": null,
+        "url": "https://endoflife.date/ibm-mq"
+      }
+    },
+    {
+      "id": "TECH-026",
+      "name": "Spring Boot 2.7",
+      "category": "Framework",
+      "vendor": "Broadcom",
+      "status": "Deprecated",
+      "version": "2.7.18",
+      "support_end_date": "2023-06-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "spring-boot",
+        "cycle": "2.7",
+        "release_date": "2022-05-31",
+        "active_support_end": null,
+        "eol": "2023-06-30",
+        "extended_support_end": "2029-06-30",
+        "link": null,
+        "url": "https://endoflife.date/spring-boot"
+      }
+    },
+    {
+      "id": "TECH-027",
+      "name": "Spring Boot 3.2",
+      "category": "Framework",
+      "vendor": "Broadcom",
+      "status": "Approved",
+      "version": "3.2.12",
+      "support_end_date": "2024-12-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "spring-boot",
+        "cycle": "3.2",
+        "release_date": "2023-11-30",
+        "active_support_end": null,
+        "eol": "2024-12-31",
+        "extended_support_end": "2025-12-31",
+        "link": null,
+        "url": "https://endoflife.date/spring-boot"
+      }
+    },
+    {
+      "id": "TECH-028",
+      "name": "Django 3.2",
+      "category": "Framework",
+      "vendor": "Django Software Foundation",
+      "status": "Deprecated",
+      "version": "3.2.25",
+      "support_end_date": "2024-04-01",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "django",
+        "cycle": "3.2",
+        "release_date": "2021-04-06",
+        "active_support_end": "2021-12-07",
+        "eol": "2024-04-01",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/django"
+      }
+    },
+    {
+      "id": "TECH-029",
+      "name": "Django 4.2",
+      "category": "Framework",
+      "vendor": "Django Software Foundation",
+      "status": "Approved",
+      "version": "4.2.30",
+      "support_end_date": "2026-04-07",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "django",
+        "cycle": "4.2",
+        "release_date": "2023-04-03",
+        "active_support_end": "2023-12-04",
+        "eol": "2026-04-07",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/django"
+      }
+    },
+    {
+      "id": "TECH-030",
+      "name": "React 16",
+      "category": "Framework",
+      "vendor": "Meta",
+      "status": "Prohibited",
+      "version": "16.14.0",
+      "support_end_date": null,
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "react",
+        "cycle": "16",
+        "release_date": "2017-09-26",
+        "active_support_end": "2020-10-20",
+        "eol": false,
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/react"
+      }
+    },
+    {
+      "id": "TECH-031",
+      "name": "React 18",
+      "category": "Framework",
+      "vendor": "Meta",
+      "status": "Approved",
+      "version": "18.3.1",
+      "support_end_date": null,
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "react",
+        "cycle": "18",
+        "release_date": "2022-03-29",
+        "active_support_end": "2024-12-05",
+        "eol": false,
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/react"
+      }
+    },
+    {
+      "id": "TECH-032",
+      "name": "Angular 12",
+      "category": "Framework",
+      "vendor": "Google",
+      "status": "Prohibited",
+      "version": "12.2.17",
+      "support_end_date": "2022-11-12",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "angular",
+        "cycle": "12",
+        "release_date": "2021-05-13",
+        "active_support_end": "2021-11-12",
+        "eol": "2022-11-12",
+        "extended_support_end": true,
+        "link": "https://github.com/angular/angular/releases/tag/__LATEST__",
+        "url": "https://endoflife.date/angular"
+      }
+    },
+    {
+      "id": "TECH-033",
+      "name": "Angular 17",
+      "category": "Framework",
+      "vendor": "Google",
+      "status": "Approved",
+      "version": "17.3.12",
+      "support_end_date": "2025-05-15",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "angular",
+        "cycle": "17",
+        "release_date": "2023-11-08",
+        "active_support_end": "2024-05-08",
+        "eol": "2025-05-15",
+        "extended_support_end": true,
+        "link": "https://github.com/angular/angular/releases/tag/__LATEST__",
+        "url": "https://endoflife.date/angular"
+      }
+    },
+    {
+      "id": "TECH-034",
+      "name": "Node.js 14",
+      "category": "Framework",
+      "vendor": "OpenJS Foundation",
+      "status": "Prohibited",
+      "version": "14.21.3",
+      "support_end_date": "2023-04-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "nodejs",
+        "cycle": "14",
+        "release_date": "2020-04-21",
+        "active_support_end": "2021-10-19",
+        "eol": "2023-04-30",
+        "extended_support_end": true,
+        "link": null,
+        "url": "https://endoflife.date/nodejs"
+      }
+    },
+    {
+      "id": "TECH-035",
+      "name": "Node.js 18",
+      "category": "Framework",
+      "vendor": "OpenJS Foundation",
+      "status": "Approved",
+      "version": "18.20.8",
+      "support_end_date": "2025-04-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "nodejs",
+        "cycle": "18",
+        "release_date": "2022-04-19",
+        "active_support_end": "2023-10-18",
+        "eol": "2025-04-30",
+        "extended_support_end": true,
+        "link": null,
+        "url": "https://endoflife.date/nodejs"
+      }
+    },
+    {
+      "id": "TECH-036",
+      "name": "Node.js 20",
+      "category": "Framework",
+      "vendor": "OpenJS Foundation",
+      "status": "Approved",
+      "version": "20.20.2",
+      "support_end_date": "2026-04-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "nodejs",
+        "cycle": "20",
+        "release_date": "2023-04-18",
+        "active_support_end": "2024-10-22",
+        "eol": "2026-04-30",
+        "extended_support_end": true,
+        "link": null,
+        "url": "https://endoflife.date/nodejs"
+      }
+    },
+    {
+      "id": "TECH-037",
+      "name": "Windows Server 2012",
+      "category": "Operating System",
+      "vendor": "Microsoft",
+      "status": "Prohibited",
+      "version": "6.2.9200",
+      "support_end_date": "2023-10-10",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "windows-server",
+        "cycle": "2012",
+        "release_date": "2012-10-30",
+        "active_support_end": "2018-10-09",
+        "eol": "2023-10-10",
+        "extended_support_end": "2026-10-13",
+        "link": "https://learn.microsoft.com/lifecycle/products/windows-server-2012",
+        "url": "https://endoflife.date/windows-server"
+      }
+    },
+    {
+      "id": "TECH-038",
+      "name": "Windows Server 2022",
+      "category": "Operating System",
+      "vendor": "Microsoft",
+      "status": "Approved",
+      "version": "10.0.20348",
+      "support_end_date": "2031-10-14",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "windows-server",
+        "cycle": "2022",
+        "release_date": "2021-08-18",
+        "active_support_end": "2026-10-13",
+        "eol": "2031-10-14",
+        "extended_support_end": false,
+        "link": "https://learn.microsoft.com/windows/release-health/windows-server-release-info",
+        "url": "https://endoflife.date/windows-server"
+      }
+    },
+    {
+      "id": "TECH-039",
+      "name": "CentOS 7",
+      "category": "Operating System",
+      "vendor": "CentOS Project",
+      "status": "Prohibited",
+      "version": "7",
+      "support_end_date": "2024-06-30",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "centos",
+        "cycle": "7",
+        "release_date": "2014-07-07",
+        "active_support_end": "2020-08-06",
+        "eol": "2024-06-30",
+        "extended_support_end": null,
+        "link": "https://wiki.centos.org/Manuals(2f)ReleaseNotes(2f)CentOS7(2e)2009.html",
+        "url": "https://endoflife.date/centos"
+      }
+    },
+    {
+      "id": "TECH-040",
+      "name": "Red Hat Enterprise Linux 8",
+      "category": "Operating System",
+      "vendor": "Red Hat",
+      "status": "Approved",
+      "version": "8.10",
+      "support_end_date": "2029-05-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "rhel",
+        "cycle": "8",
+        "release_date": "2019-05-07",
+        "active_support_end": "2024-05-31",
+        "eol": "2029-05-31",
+        "extended_support_end": "2033-05-31",
+        "link": null,
+        "url": "https://endoflife.date/rhel"
+      }
+    },
+    {
+      "id": "TECH-041",
+      "name": "Red Hat Enterprise Linux 9",
+      "category": "Operating System",
+      "vendor": "Red Hat",
+      "status": "Approved",
+      "version": "9.9",
+      "support_end_date": "2032-05-31",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "rhel",
+        "cycle": "9",
+        "release_date": "2022-05-18",
+        "active_support_end": "2027-05-31",
+        "eol": "2032-05-31",
+        "extended_support_end": "2036-05-31",
+        "link": null,
+        "url": "https://endoflife.date/rhel"
+      }
+    },
+    {
+      "id": "TECH-042",
+      "name": "Docker",
+      "category": "Middleware",
+      "vendor": "Docker Inc",
+      "status": "Approved",
+      "version": "25.0.18",
+      "support_end_date": "2026-12-04",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "docker-engine",
+        "cycle": "25.0",
+        "release_date": "2024-01-19",
+        "active_support_end": null,
+        "eol": "2026-12-04",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/docker-engine"
+      }
+    },
+    {
+      "id": "TECH-043",
+      "name": "Kubernetes",
+      "category": "Middleware",
+      "vendor": "Cloud Native Computing Foundation",
+      "status": "Approved",
+      "version": "1.28.15",
+      "support_end_date": "2024-10-28",
+      "source": "endoflife.date",
+      "endoflife": {
+        "product": "kubernetes",
+        "cycle": "1.28",
+        "release_date": "2023-08-15",
+        "active_support_end": "2024-08-28",
+        "eol": "2024-10-28",
+        "extended_support_end": null,
+        "link": null,
+        "url": "https://endoflife.date/kubernetes"
+      }
+    }
+  ]
+}

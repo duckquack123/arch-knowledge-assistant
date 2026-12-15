@@ -1,6 +1,6 @@
 # Architecture Knowledge Assistant (AKA) 🏛️
 
-> **PROTOTYPE DISCLAIMER**: This repository is an educational prototype and portfolio demonstration built entirely on synthetic data. All applications, owners, dependencies, technologies, and architecture standards are synthetic. No enterprise or production experience is claimed. Numbers reported in this document originate directly from real code execution and local benchmark evaluations.
+> **PROTOTYPE DISCLAIMER**: This repository is an educational prototype and portfolio demonstration built on synthetic data plus real public technology lifecycle data. Applications, owners, dependencies, and architecture standards are synthetic; technology versions and vendor support end dates are real, sourced from [endoflife.date](https://endoflife.date) (MIT licensed). No enterprise or production experience is claimed. Numbers reported in this document originate directly from real code execution and local benchmark evaluations.
 
 ---
 
@@ -112,7 +112,7 @@ The benchmark suite (`eval/run_eval.py`) evaluated **42 test cases** across all 
 
 ## Limitations
 
-1. **Synthetic Data**: The application catalog (150 apps), dependencies (463 edges), and standards (38 clauses) are entirely synthetic.
+1. **Mostly Synthetic Data**: The application catalog (150 apps), dependencies (463 edges), and standards (38 clauses) are synthetic. The 43-technology catalog uses real versions and vendor support end dates from endoflife.date (pinned snapshot in `data/real/endoflife_snapshot.json`); the Approved/Deprecated/Prohibited status remains the synthetic organization's policy classification. Because the dates are real, 12 technologies the policy still marks Approved are already past vendor support as of the 2026-11-15 reference date; these are listed under `approved_past_vendor_support` in `data/dq_ground_truth.json`.
 2. **No Real Authentication**: Roles (`architect`, `analyst`, `viewer`) are selected via a UI sidebar dropdown; in production, roles must be derived from cryptographically verified SSO tokens (JWT/SAML) and enterprise IAM directories.
 3. **Small Evaluation Set**: The benchmark contains 42 questions. While covering core routes, production deployments require continuous evaluation over hundreds of real questions.
 4. **LLM Routing Errors**: The router occasionally misclassifies ambiguous queries (e.g. flat technology searches vs transitive dependency impact) when prompts lack sufficient context.
@@ -148,8 +148,10 @@ pip install -e .
 cp .env.example .env
 ```
 
-### 2. Generate Synthetic Repository & Build RAG Index
+### 2. Generate Repository & Build RAG Index
 ```bash
+# Optional: refresh real technology lifecycle data (a pinned snapshot is already committed)
+# python scripts/fetch_eol_data.py
 python scripts/generate_data.py
 python scripts/build_index.py
 ```
@@ -174,3 +176,4 @@ python eval/run_eval.py
 ```bash
 streamlit run app/streamlit_app.py
 ```
+

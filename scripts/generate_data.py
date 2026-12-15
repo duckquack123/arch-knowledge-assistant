@@ -3,10 +3,14 @@
 
 Generates:
 1. SQLite database at data/arch_repo.db (~150 applications, ~40-50 technologies, 400-500 dependency edges)
+   Technology versions and vendor support dates are real, loaded from the pinned
+   endoflife.date snapshot at data/real/endoflife_snapshot.json (scripts/fetch_eol_data.py).
 2. Deliberate data quality issues recorded at data/dq_ground_truth.json
    - 10 duplicate application records with spelling variants
    - 10 applications with missing owner (NULL owner_name and owner_email)
    - 10 applications with lifecycle status contradiction (Adopt status but end_of_life_date in the past)
+   - Technologies the organization still marks Approved although real vendor support has ended
+     before AS_OF_DATE (derived from the real lifecycle data, not planted)
 3. Adheres to AS_OF_DATE (2026-11-15)
 4. No owner names or emails in application descriptions
 5. Fixed random seed: 42
@@ -55,52 +59,29 @@ LAST_NAMES = [
     "Tanaka", "Muller", "O'Brien", "Kowalski", "Gupta", "Ivanova", "Hassan", "Clark"
 ]
 
-TECH_CATALOG = [
-    # id, name, category, version, vendor, support_end_date, status
-    ("TECH-001", "Java 11", "Language", "11.0.22", "Oracle", "2023-09-30", "Deprecated"),
-    ("TECH-002", "Java 17", "Language", "17.0.10", "Oracle", "2029-09-30", "Approved"),
-    ("TECH-003", "Java 21", "Language", "21.0.2", "Oracle", "2031-09-30", "Approved"),
-    ("TECH-004", "Java 8", "Language", "1.8.0_381", "Oracle", "2022-03-31", "Prohibited"),
-    ("TECH-005", "Python 3.8", "Language", "3.8.18", "Python Software Foundation", "2023-10-14", "Deprecated"),
-    ("TECH-006", "Python 3.10", "Language", "3.10.13", "Python Software Foundation", "2026-10-04", "Approved"),
-    ("TECH-007", "Python 3.11", "Language", "3.11.8", "Python Software Foundation", "2027-10-24", "Approved"),
-    ("TECH-008", "TypeScript", "Language", "5.3.3", "Microsoft", "2028-12-31", "Approved"),
-    ("TECH-009", "Go", "Language", "1.22.0", "Google", "2027-02-01", "Approved"),
-    ("TECH-010", "Oracle 12c", "Database", "12.2.0.1", "Oracle", "2022-03-31", "Prohibited"),
-    ("TECH-011", "Oracle 19c", "Database", "19.3.0", "Oracle", "2027-04-30", "Approved"),
-    ("TECH-012", "PostgreSQL 12", "Database", "12.18", "PostgreSQL Global Dev Group", "2024-11-14", "Deprecated"),
-    ("TECH-013", "PostgreSQL 15", "Database", "15.6", "PostgreSQL Global Dev Group", "2027-11-11", "Approved"),
-    ("TECH-014", "PostgreSQL 16", "Database", "16.2", "PostgreSQL Global Dev Group", "2028-11-09", "Approved"),
-    ("TECH-015", "Microsoft SQL Server 2012", "Database", "11.0", "Microsoft", "2022-07-12", "Prohibited"),
-    ("TECH-016", "Microsoft SQL Server 2019", "Database", "15.0", "Microsoft", "2030-01-08", "Approved"),
-    ("TECH-017", "Redis", "Database", "7.2.4", "Redis Ltd", "2027-06-30", "Approved"),
-    ("TECH-018", "MongoDB 4.4", "Database", "4.4.28", "MongoDB Inc", "2024-02-29", "Deprecated"),
-    ("TECH-019", "MongoDB 6.0", "Database", "6.0.13", "MongoDB Inc", "2026-07-31", "Approved"),
-    ("TECH-020", "Apache Kafka 2.8", "Middleware", "2.8.2", "Apache Software Foundation", "2023-06-30", "Deprecated"),
-    ("TECH-021", "Apache Kafka 3.6", "Middleware", "3.6.1", "Apache Software Foundation", "2026-12-31", "Approved"),
-    ("TECH-022", "RabbitMQ 3.8", "Middleware", "3.8.35", "Broadcom", "2022-05-31", "Prohibited"),
-    ("TECH-023", "RabbitMQ 3.12", "Middleware", "3.12.12", "Broadcom", "2025-10-31", "Approved"),
-    ("TECH-024", "IBM MQ 9.1", "Middleware", "9.1.0", "IBM", "2023-09-30", "Deprecated"),
-    ("TECH-025", "IBM MQ 9.3", "Middleware", "9.3.0", "IBM", "2027-09-30", "Approved"),
-    ("TECH-026", "Spring Boot 2.7", "Framework", "2.7.18", "Broadcom", "2023-11-18", "Deprecated"),
-    ("TECH-027", "Spring Boot 3.2", "Framework", "3.2.2", "Broadcom", "2026-11-24", "Approved"),
-    ("TECH-028", "Django 3.2", "Framework", "3.2.24", "Django Software Foundation", "2024-04-01", "Deprecated"),
-    ("TECH-029", "Django 4.2", "Framework", "4.2.10", "Django Software Foundation", "2026-04-01", "Approved"),
-    ("TECH-030", "React 16", "Framework", "16.14.0", "Meta", "2022-06-30", "Prohibited"),
-    ("TECH-031", "React 18", "Framework", "18.2.0", "Meta", "2027-12-31", "Approved"),
-    ("TECH-032", "Angular 12", "Framework", "12.2.18", "Google", "2022-11-12", "Prohibited"),
-    ("TECH-033", "Angular 17", "Framework", "17.1.0", "Google", "2025-05-15", "Approved"),
-    ("TECH-034", "Node.js 14", "Framework", "14.21.3", "OpenJS Foundation", "2023-04-30", "Prohibited"),
-    ("TECH-035", "Node.js 18", "Framework", "18.19.1", "OpenJS Foundation", "2025-04-30", "Approved"),
-    ("TECH-036", "Node.js 20", "Framework", "20.11.1", "OpenJS Foundation", "2026-04-30", "Approved"),
-    ("TECH-037", "Windows Server 2012", "Operating System", "6.2", "Microsoft", "2023-10-10", "Prohibited"),
-    ("TECH-038", "Windows Server 2022", "Operating System", "10.0", "Microsoft", "2031-10-14", "Approved"),
-    ("TECH-039", "CentOS 7", "Operating System", "7.9", "CentOS Project", "2024-06-30", "Prohibited"),
-    ("TECH-040", "Red Hat Enterprise Linux 8", "Operating System", "8.9", "Red Hat", "2029-05-31", "Approved"),
-    ("TECH-041", "Red Hat Enterprise Linux 9", "Operating System", "9.3", "Red Hat", "2032-05-31", "Approved"),
-    ("TECH-042", "Docker", "Middleware", "25.0.3", "Docker Inc", "2027-01-31", "Approved"),
-    ("TECH-043", "Kubernetes", "Middleware", "1.28.6", "Cloud Native Computing Foundation", "2025-08-28", "Approved"),
-]
+TECH_SNAPSHOT_PATH = REPO_ROOT / "data" / "real" / "endoflife_snapshot.json"
+
+
+def load_tech_catalog(snapshot_path: Path = TECH_SNAPSHOT_PATH):
+    """Load the technology catalog from the pinned endoflife.date snapshot.
+
+    Versions and support end dates are real vendor lifecycle data (see scripts/fetch_eol_data.py);
+    status is the synthetic organization's policy classification.
+    Returns tuples: (id, name, category, version, vendor, support_end_date, status).
+    """
+    if not snapshot_path.exists():
+        raise SystemExit(
+            f"Technology snapshot not found at {snapshot_path}. "
+            "Run `python scripts/fetch_eol_data.py` to create it."
+        )
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    return [
+        (t["id"], t["name"], t["category"], t["version"], t["vendor"], t["support_end_date"], t["status"])
+        for t in snapshot["technologies"]
+    ]
+
+
+TECH_CATALOG = load_tech_catalog()
 
 APP_TEMPLATES = [
     ("Core Payment Gateway", "Processes real-time electronic fund transfers and credit card settlements across domestic clearing rails."),
@@ -403,6 +384,13 @@ def generate_dataset():
     conn.commit()
     conn.close()
 
+    # Real-data finding: policy says Approved, but vendor support (endoflife.date) has already ended
+    dq_approved_past_support = [
+        {"id": t_id, "name": name, "status": status, "support_end_date": end, "as_of_date": AS_OF_DATE}
+        for t_id, name, _cat, _ver, _vendor, end, status in TECH_CATALOG
+        if status == "Approved" and end is not None and end < AS_OF_DATE
+    ]
+
     # 5. Save dq_ground_truth.json
     dq_file = settings.base_dir / "data" / "dq_ground_truth.json"
     dq_file.parent.mkdir(parents=True, exist_ok=True)
@@ -415,6 +403,7 @@ def generate_dataset():
         "duplicate_applications": dq_duplicates,
         "missing_owner_applications": dq_missing_owner,
         "lifecycle_contradictions": dq_lifecycle_contradictions,
+        "approved_past_vendor_support": dq_approved_past_support,
     }
     with open(dq_file, "w", encoding="utf-8") as f:
         json.dump(dq_payload, f, indent=2)
@@ -427,9 +416,11 @@ def generate_dataset():
     print(f"- Duplicate records recorded: {len(dq_duplicates)}")
     print(f"- Missing owner records recorded: {len(dq_missing_owner)}")
     print(f"- Lifecycle contradiction records recorded: {len(dq_lifecycle_contradictions)}")
+    print(f"- Approved technologies past real vendor support: {len(dq_approved_past_support)}")
     print(f"- Database saved to: {db_path}")
     print(f"- DQ ground truth saved to: {dq_file}")
 
 
 if __name__ == "__main__":
     generate_dataset()
+
