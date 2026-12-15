@@ -20,3 +20,4 @@ All microservice workloads hosted in private or public clouds must run on enterp
 
 ### Clause CLD-2.2: Automated Cloud Database Backups
 Relational and document databases running in cloud environments must maintain point-in-time recovery (PITR) with automated continuous backup snapshots retained for a minimum of 35 days.
+

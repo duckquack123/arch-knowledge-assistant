@@ -270,3 +270,4 @@ class Router:
 
 # Global singleton
 router = Router()
+

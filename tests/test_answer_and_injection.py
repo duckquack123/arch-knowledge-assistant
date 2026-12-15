@@ -33,3 +33,4 @@ def test_out_of_scope_refusal():
     assert res["route"] == "out_of_scope"
     assert res["refusal_flag"] is True
     assert "outside my repository scope" in res["answer"].lower()
+

@@ -20,3 +20,4 @@ Synthetic end-to-end transaction monitoring probes must execute against Tier 1 c
 
 ### Clause MON-2.2: Audit Trail Standards
 Every state-changing administrative action, access permission grant, or architecture metadata alteration must be recorded in an immutable audit log capturing timestamp, actor identity, action type, and resource identifiers.
+

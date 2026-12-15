@@ -38,3 +38,4 @@ exec "$PYTHON_CMD" -m vllm.entrypoints.openai.api_server \
     --dtype bfloat16 \
     --trust-remote-code \
     --disable-log-requests
+

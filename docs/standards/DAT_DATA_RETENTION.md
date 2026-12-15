@@ -24,3 +24,4 @@ Financial transaction records, audit logs, and general ledger postings must be r
 
 ### Clause DAT-2.2: Decommissioning Sanitization
 Prior to marking an application as End-of-Life, all persistent data stores must undergo certified cryptographic erasure in compliance with NIST SP 800-88 Rev 1 guidelines.
+

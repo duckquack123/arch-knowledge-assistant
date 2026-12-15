@@ -51,3 +51,4 @@ class LLMClient:
 
 # Global singleton client
 llm_client = LLMClient()
+

@@ -370,3 +370,4 @@ class SQLTool:
         finally:
             if conn:
                 conn.close()
+

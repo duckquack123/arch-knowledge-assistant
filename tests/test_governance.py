@@ -81,3 +81,4 @@ def test_audit_log_role_boundary(gov):
     # Viewer is denied
     with pytest.raises(PermissionError):
         gov.get_audit_logs(role="viewer")
+

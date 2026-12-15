@@ -216,3 +216,4 @@ class AnswerSynthesizer:
 
 # Global singleton
 answer_synthesizer = AnswerSynthesizer()
+

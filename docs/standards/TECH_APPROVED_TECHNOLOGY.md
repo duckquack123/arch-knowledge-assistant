@@ -20,3 +20,4 @@ Approved relational database engines are PostgreSQL 14+ and Oracle 19c+. Oracle 
 
 ### Clause TECH-1.4: Operating System Lifecycle Policy
 Windows Server 2012 and CentOS 7 are classified as Prohibited across all on_prem and cloud environments. Production servers must run Rocky Linux 9, Red Hat Enterprise Linux 9, or Windows Server 2022.
+

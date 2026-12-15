@@ -221,3 +221,4 @@ class ArchitecturePipeline:
 
 # Global singleton
 pipeline = ArchitecturePipeline()
+

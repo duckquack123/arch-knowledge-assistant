@@ -163,3 +163,4 @@ def get_connection(read_only: bool = True, db_path: Optional[Path] = None) -> sq
 def get_schema_for_prompt() -> str:
     """Return formatted schema description for SQL generation prompts."""
     return TABLE_DESCRIPTIONS.format(as_of_date=settings.as_of_date)
+

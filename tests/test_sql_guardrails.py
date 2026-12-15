@@ -93,3 +93,4 @@ def test_role_restricted_columns_access_denied(sql_tool):
     # Viewer cannot filter by criticality in WHERE clause
     with pytest.raises(AccessDeniedError):
         sql_tool.validate_and_rewrite("SELECT id, name FROM applications WHERE criticality = 'Tier 1'", role="viewer")
+

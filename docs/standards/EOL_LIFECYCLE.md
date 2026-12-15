@@ -25,3 +25,4 @@ Technologies that have reached their vendor support end date (support_end_date p
 
 ### Clause EOL-1.5: End-of-Life Interface Termination
 Applications that reach End-of-Life status must immediately sever all external batch file transfers, API endpoints, and message queues. No live inbound connections are permitted to End-of-Life systems.
+

@@ -20,3 +20,4 @@ Batch file transfers between applications (such as SFTP CSV/XML drops) are depre
 
 ### Clause API-2.2: Asynchronous Event Streaming
 Cross-domain asynchronous integration must use Apache Kafka. Event schemas must be registered in the enterprise schema registry and adhere to backward compatibility standards. Direct database-to-database shared table links are prohibited.
+

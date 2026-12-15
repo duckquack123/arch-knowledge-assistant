@@ -194,3 +194,4 @@ class RAGTool:
             "evidence_ids": evidence_ids,
             "clauses": results,
         }
+

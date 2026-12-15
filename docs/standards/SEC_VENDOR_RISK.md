@@ -17,3 +17,4 @@ Third-party libraries, container base images, and commercial off-the-shelf softw
 
 ### Clause SEC-1.3: Gateway Isolation for Third-Party Interfaces
 Direct external database connections or unprotected socket links to third-party vendor platforms are strictly prohibited. All external inbound and outbound traffic must route through the enterprise API Gateway and DMZ egress proxies.
+

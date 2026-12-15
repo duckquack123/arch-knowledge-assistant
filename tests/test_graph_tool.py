@@ -82,3 +82,4 @@ def test_lifecycle_risk_viewer_masking():
     res_viewer = gt.lifecycle_risk(role="viewer")
     assert res_viewer["risk_ranking"][0].get("critical_dependent_count") == "[MASKED_FOR_VIEWER]"
     assert "app_criticality" not in res_viewer["risk_ranking"][0]
+

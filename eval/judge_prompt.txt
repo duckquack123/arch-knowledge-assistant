@@ -19,3 +19,4 @@ Respond with ONLY a JSON object:
   "reason": "One concise sentence explaining the score based on the rubric."
 }
 ```
+

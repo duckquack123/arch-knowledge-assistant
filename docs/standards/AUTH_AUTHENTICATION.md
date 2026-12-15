@@ -28,3 +28,4 @@ Plaintext HTTP Basic Authentication, shared interactive service accounts, and ha
 
 ### Clause AUTH-3.2: Secret Management
 Application code repositories, build artifacts, and configuration files must not contain unencrypted secrets or credentials. All secrets must be dynamically fetched from the enterprise vault service at runtime.
+
