@@ -10,8 +10,12 @@ PORT="${VLLM_PORT:-8000}"
 GPU_UTIL="${VLLM_GPU_UTIL:-0.70}"
 MAX_MODEL_LEN="${VLLM_MAX_MODEL_LEN:-8192}"
 
-# Conda environment with vLLM
-VLLM_ENV_PYTHON="/csehome/m25csa007/miniconda3/envs/vllm-env/bin/python"
+# Conda environment with vLLM (override with VLLM_PYTHON=/path/to/python)
+VLLM_ENV_PYTHON="${VLLM_PYTHON:-/csehome/m25csa007/miniconda3/envs/vllm-env/bin/python}"
+
+# Ignore ~/.local site-packages: a stray user-level vLLM/torch there shadows the env's own
+# packages (and a CUDA 13 build cannot load on the cluster's driver 570 / CUDA 12.8).
+export PYTHONNOUSERSITE=1
 
 if [ -f "$VLLM_ENV_PYTHON" ]; then
     PYTHON_CMD="$VLLM_ENV_PYTHON"

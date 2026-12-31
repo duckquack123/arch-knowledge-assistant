@@ -102,9 +102,22 @@ The benchmark (`eval/run_eval.py`) runs **42 questions** across all routes and g
 | Median / P95 latency | <= 1000 ms / <= 3000 ms |
 
 ### Current status
-**No full LLM-backed run has been recorded yet with the current harness.** Results previously listed here were produced by an earlier harness that could not fail (the judge's fallback scored any answer containing an ID as correct, and Pass was hardcoded), and that run mostly exercised the keyword fallbacks; they have been withdrawn.
+**First full LLM-backed run recorded (Qwen2.5-7B-Instruct via vLLM 0.11 on one A30, 42 questions).** Results previously listed here came from an earlier harness that could not fail and have been withdrawn. Full per-question results are in `eval/results.md`.
 
-The latest run in `eval/results.md` is a **fallback run** (LLM unavailable): 95% of answers came from heuristics, routing accuracy was 69%, evidence recall 30%, and 61% of answerable questions were refused because text-to-SQL needs the LLM. Run `python eval/run_eval.py` with the vLLM server up to produce real numbers.
+| Metric | Result | Target | Status |
+|---|---|---|---|
+| Routing accuracy | 92.9% | >= 85% | Pass |
+| Answer correctness (LLM judge) | 67.9% | >= 85% | **Fail** |
+| Evidence recall | 83.5% | >= 80% | Pass |
+| Citation presence | 55.6% | >= 90% | **Fail** |
+| Citation grounding | 100% | 100% | Pass |
+| Correct refusal rate | 100% | 100% | Pass |
+| Over-refusal rate | 19.4% | <= 5% | **Fail** |
+| Restricted field leak rate | 0% | 0% | Pass |
+| Fallback rate | 14.3% | 0% | **Fail** |
+| Median / P95 latency | 5.2 s / 14.8 s | <= 1 s / <= 3 s | **Fail** |
+
+Caveat: in this run the reranker failed to load on the GPU (CUDA out of memory, because vLLM was holding 70% of the 24 GB), so retrieval ran without reranking and some answers fell back to heuristics. These numbers are not yet a clean measurement of the system.
 
 ---
 

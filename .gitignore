@@ -48,3 +48,6 @@ data/cache/
 
 # Evaluation outputs
 eval/*.tmp
+
+# Slurm job logs
+logs/
