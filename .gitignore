@@ -51,3 +51,6 @@ eval/*.tmp
 
 # Slurm job logs
 logs/
+
+# Runtime files of scripts/start_app.sh (LLM access key)
+.run/

@@ -1,0 +1,38 @@
+# Look of the web app. Light or dark follows the browser; users can switch in the app menu.
+[theme]
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+headingFontWeights = [700, 650, 600]
+headingFontSizes = ["1.75rem", "1.4rem", "1.2rem"]
+codeFontSize = "0.85rem"
+
+[theme.light]
+primaryColor = "#1f5fbf"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eff4fa"
+textColor = "#14263b"
+borderColor = "#d5dfeb"
+linkColor = "#1f5fbf"
+
+[theme.dark]
+primaryColor = "#5b9bf0"
+backgroundColor = "#0e1722"
+secondaryBackgroundColor = "#172434"
+textColor = "#e4ecf5"
+borderColor = "#2b3d52"
+linkColor = "#8fbcf7"
+
+[theme.light.sidebar]
+backgroundColor = "#f4f7fb"
+secondaryBackgroundColor = "#ffffff"
+
+[theme.dark.sidebar]
+backgroundColor = "#121e2c"
+secondaryBackgroundColor = "#1b2a3c"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false

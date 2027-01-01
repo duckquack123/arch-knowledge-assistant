@@ -69,3 +69,20 @@ def test_fact_check():
     assert check_facts(q, "", ["SVC-001"], False)
     assert not check_facts(q, "", ["SVC-001", "SVC-009"], False)
     assert check_facts({"category": "unanswerable_oos", "expected_facts": []}, "", [], True)
+
+
+def test_criticality_and_retirement_are_declined_before_the_llm(monkeypatch, gitlab):
+    def fail(question):
+        raise AssertionError("router should not be called")
+
+    monkeypatch.setattr(gitlab.router, "route_query", fail)
+    for question in ("Which services are Tier 2?", "Which services are mission-critical?", "When does Gitaly retire?"):
+        assert gitlab.process(question)["route"] == "not_recorded"
+
+
+def test_service_names_do_not_trigger_the_not_recorded_rule(gitlab):
+    import re
+
+    for service in SNAPSHOT["services"]:
+        for label in (service["slug"], service["name"], service["owner_team"]):
+            assert not re.search(gitlab.profile.not_recorded_pattern, label, re.I), label

@@ -113,6 +113,16 @@ class AccessDeniedError(Exception):
         )
 
 
+SQL_RULES = f"""Reference AS_OF_DATE: {settings.as_of_date}
+Rules:
+1. Output ONLY the raw SQL query inside a markdown ```sql code block. No explanation.
+2. Always write queries against base table 'applications' (do not use internal views directly).
+3. Only use SELECT statements. Never use INSERT, UPDATE, DELETE, DROP, PRAGMA, or comments.
+4. Join tables using explicit foreign keys (app_technologies, dependencies).
+5. All date comparisons must use '{settings.as_of_date}' as the current reference date.
+"""
+
+
 class SQLTool:
     def __init__(
         self,
@@ -120,16 +130,13 @@ class SQLTool:
         allowed_tables: Set[str] = ALLOWED_TABLES,
         schema_prompt: Optional[str] = None,
         few_shots: str = SQL_FEW_SHOTS,
-        table_rules: Tuple[str, str] = (
-            "2. Always write queries against base table 'applications' (do not use internal views directly).\n",
-            "4. Join tables using explicit foreign keys (app_technologies, dependencies).\n",
-        ),
+        rules_prompt: str = SQL_RULES,
     ):
         self.db_path = db_path
         self.allowed_tables = allowed_tables
         self.schema_prompt = schema_prompt
         self.few_shots = few_shots
-        self.table_rules = table_rules
+        self.rules_prompt = rules_prompt
 
     def validate_and_rewrite(
         self, raw_sql: str, role: str = "architect"
@@ -225,13 +232,7 @@ class SQLTool:
         system_prompt = (
             "You are an expert enterprise architecture database query generator. "
             "Write valid, highly accurate SQLite queries based on the provided schema.\n"
-            f"Reference AS_OF_DATE: {settings.as_of_date}\n"
-            "Rules:\n"
-            "1. Output ONLY the raw SQL query inside a markdown ```sql code block. No explanation.\n"
-            f"{self.table_rules[0]}"
-            "3. Only use SELECT statements. Never use INSERT, UPDATE, DELETE, DROP, PRAGMA, or comments.\n"
-            f"{self.table_rules[1]}"
-            f"5. All date comparisons must use '{settings.as_of_date}' as the current reference date.\n"
+            f"{self.rules_prompt}"
         )
 
         user_content = f"Schema:\n{schema_text}\n\nFew-shot Examples:\n{self.few_shots}\n\n"
@@ -406,6 +407,16 @@ class SQLTool:
                 "latency_ms": round((time.time() - start_time) * 1000, 2),
             }
         except Exception as e:
+            if not is_direct_sql:
+                # Retry once: the error usually names the column or table that does not exist
+                logger.info(f"Retrying SQL after execution error: {e}")
+                try:
+                    retry_sql = self.generate_sql(
+                        question=question_or_query, role=role, context_clause=context_clause, retry_error=str(e)
+                    )
+                    return self.execute_sql(retry_sql, role=role, is_direct_sql=True)
+                except Exception as retry_exception:
+                    e = retry_exception
             return {
                 "status": "error",
                 "error": f"Execution failed: {e}",

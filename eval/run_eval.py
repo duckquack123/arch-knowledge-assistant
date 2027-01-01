@@ -482,7 +482,7 @@ Evidence recall averaged over {summary['evidence_recall_n']} questions with gold
 
 ## 4. Per-Question Log
 
-Sources column: router (`llm`/`heuristic`) / answer (`llm`/`fallback`/`deterministic`/`corrected`). Full answers in `eval/{log_name}`.
+Sources column: router (`llm`/`heuristic`/`rule`) / answer (`llm`/`fallback`/`deterministic`/`corrected`). Full answers in `eval/{log_name}`.
 
 | ID | Category | Role | Expected Route | Actual Route | Score | Evidence Recall | Sources | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

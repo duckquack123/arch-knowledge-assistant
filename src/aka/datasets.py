@@ -18,6 +18,10 @@ class DatasetProfile:
     has_standards: bool = True
     # Reply when the question needs a field the dataset does not have; None if not applicable
     not_recorded_message: Optional[str] = None
+    # Questions matching this need a field the dataset lacks; checked before the LLM router
+    not_recorded_pattern: Optional[str] = None
+    # Questions matching this filter on a recorded field; sent to SQL before the LLM router
+    sql_pattern: Optional[str] = None
     # Added to the answer prompt, and to "nothing depends on X" answers
     answer_note: str = ""
     no_dependency_note: str = ""
@@ -29,6 +33,12 @@ SYNTHETIC = DatasetProfile(
     graph_tools=(
         "downstream_impact", "upstream_dependencies", "shortest_dependency_path",
         "lifecycle_risk", "apps_by_technology",
+    ),
+    # Technologies by current status. Questions about what the standards allow still go to the router.
+    sql_pattern=(
+        r"^(?!.*\b(standards?|polic(y|ies)|clauses?|require\w*|depend\w*)\b)"
+        r"(?=.*\btechnolog(y|ies)\b)(?=.*\b(currently|marked|status|listed|flagged)\b)"
+        r".*\b(approved|deprecated|prohibited)\b"
     ),
 )
 DATASET_KEYS = ("synthetic", "gitlab")

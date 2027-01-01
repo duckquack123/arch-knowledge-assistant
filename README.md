@@ -32,21 +32,21 @@ question + role -> governance pre-check -> router -> SQL | Graph | RAG | Hybrid 
 
 Qwen2.5-7B-Instruct on vLLM, two GPUs (one for the LLM, one for retrieval):
 
-| Metric | Synthetic | GitLab, first run | Target |
-|---|---|---|---|
-| Routing accuracy | 95.2% | 91.7% | >= 85% |
-| Answer correctness (LLM judge) | 81.0% | 79.2% | >= 85% |
-| Fact check (computed, no LLM) | - | 83.3% | - |
-| Evidence recall | 91.4% | 86.7% | >= 80% |
-| Citation presence | 94.4% | 63.2% | >= 90% |
-| Citation grounding | 100% | 100% | 100% |
-| Correct refusals | 100% | 80.0% | 100% |
-| Over-refusal | 0% | 10.5% | <= 5% |
-| Restricted field leaks | 0% | 0% | 0% |
-| Fallback rate | 0% | 0% | 0% |
-| Median / P95 latency | 5.4 s / 16.3 s | 3.7 s / 6.1 s | <= 1 s / <= 3 s |
+| Metric | Synthetic | GitLab, first run | GitLab, after fixes | Target |
+|---|---|---|---|---|
+| Routing accuracy | 97.6% | 91.7% | 100% | >= 85% |
+| Answer correctness (LLM judge) | 84.5% | 79.2% | 85.4% | >= 85% |
+| Fact check (computed, no LLM) | - | 83.3% | 100% | - |
+| Evidence recall | 94.3% | 86.7% | 100% | >= 80% |
+| Citation presence | 94.4% | 63.2% | 73.7% | >= 90% |
+| Citation grounding | 100% | 100% | 100% | 100% |
+| Correct refusals | 100% | 80.0% | 100% | 100% |
+| Over-refusal | 2.8% | 10.5% | 0% | <= 5% |
+| Restricted field leaks | 0% | 0% | 0% | 0% |
+| Fallback rate | 0% | 0% | 0% | 0% |
+| Median / P95 latency | 5.9 s / 30.2 s | 3.7 s / 6.1 s | 2.9 s / 4.9 s | <= 1 s / <= 3 s |
 
-The prompts were tuned on the synthetic questions. The GitLab questions were written before the assistant had been run on that data, so their first run is the fairer estimate for new questions. The judge is the same 7B model and misgrades some answers. Details: `eval/results.md`, `eval/results_gitlab.md`.
+The assistant was tuned on the synthetic questions. The GitLab questions were written before it had been run on that data, so **the first run is the fairer estimate for new questions**; the later run follows fixes made to those same questions. The judge is the same 7B model and misgrades some answers: it has scored an identical answer 1.0 in one run and 0.5 in the next. Details: `eval/results.md`, `eval/results_gitlab.md`.
 
 ## Tracing (optional)
 
@@ -76,4 +76,9 @@ python eval/run_eval.py              # benchmark (--dataset gitlab; --allow-fall
 streamlit run app/streamlit_app.py   # UI
 ```
 
-On a Slurm cluster, `sbatch scripts/slurm_eval.sbatch` starts vLLM and runs the benchmark in one job.
+On a Slurm cluster:
+
+```bash
+bash scripts/start_app.sh            # UI at http://localhost:8501, with its LLM in a 1-GPU job; Ctrl+C stops both
+sbatch scripts/slurm_eval.sbatch     # vLLM and the benchmark in one 2-GPU job
+```

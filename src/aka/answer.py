@@ -2,7 +2,7 @@
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
-from aka.answer_checks import cite_ids, collapse_evidence, complete_short_list, evidence_ids
+from aka.answer_checks import cite_ids, collapse_evidence, complete_short_list, evidence_ids, fix_mismatched_ids
 from aka.config import settings
 from aka.datasets import SYNTHETIC, DatasetProfile
 from aka.evidence import fit_evidence, list_totals
@@ -227,6 +227,13 @@ class AnswerSynthesizer:
         if path.get("message") and not path.get("path"):
             return path["message"] + self.profile.no_dependency_note, "deterministic"
 
+        # A failed query says nothing about whether the data exists
+        if evidence.get("sql_result", {}).get("status") == "error" and not evidence.get("standards", {}).get("clauses"):
+            return (
+                "I could not answer this because the database query failed. That does not mean the information "
+                "is missing; try rephrasing the question."
+            ), "deterministic"
+
         # Clauses about things the inventory does not record can be quoted but not checked
         not_checkable = evidence.get("sql_result", {}).get("clauses_not_checkable", [])
         if not_checkable:
@@ -317,7 +324,7 @@ class AnswerSynthesizer:
             completed = complete_short_list(question, answer, evidence, MAX_FULL_LIST)
             if completed:
                 return completed, "corrected"
-            return cite_ids(answer.strip(), evidence_ids(evidence)), "llm"
+            return fix_mismatched_ids(cite_ids(answer.strip(), evidence_ids(evidence)), evidence), "llm"
         except Exception as e:
             logger.warning(f"LLM Answer synthesis failed: {e}. Falling back to structured heuristic.")
             return self._fallback_synthesis(

@@ -36,6 +36,50 @@ def cite_ids(answer: str, known: Set[str]) -> str:
     return _ANY_ID.sub(fix, answer)
 
 
+def _names_by_id(value: Any) -> Dict[str, str]:
+    names: Dict[str, str] = {}
+    if isinstance(value, dict):
+        for id_key, name_key in (("id", "name"), ("app_id", "app_name"), ("root_app_id", "root_app_name")):
+            if isinstance(value.get(id_key), str) and isinstance(value.get(name_key), str):
+                names[value[id_key]] = value[name_key]
+    for child in value.values() if isinstance(value, dict) else value if isinstance(value, list) else ():
+        names.update(_names_by_id(child))
+    return names
+
+
+def fix_mismatched_ids(answer: str, evidence: Dict[str, Any]) -> str:
+    """Correct "[APP-001] Ledger" when the evidence says Ledger is APP-002.
+
+    Both IDs exist, so checking that citations are grounded does not catch this. Only a name directly
+    beside the ID counts, and it is left alone unless exactly one ID has that name.
+    """
+    names = _names_by_id(evidence)
+    ids: Dict[str, List[str]] = {}
+    for app_id, name in names.items():
+        ids.setdefault(name.lower(), []).append(app_id)
+    by_length = sorted(ids, key=len, reverse=True)
+
+    def adjacent_name(before: str, after: str) -> Optional[str]:
+        before = before.lower().rstrip(" *(:-–")
+        after = after.lower().lstrip(" *):-–")
+        for name in by_length:
+            if before.endswith(name) or re.match(rf"{re.escape(name)}(?!\w)", after):
+                return name
+        return None
+
+    def fix(line: str) -> str:
+        cited = re.findall(rf"\[({ID})\]", line)
+        if len(cited) != 1 or cited[0] not in names:
+            return line
+        before, after = line.split(f"[{cited[0]}]", 1)
+        name = adjacent_name(before, after)
+        if name is None or name == names[cited[0]].lower() or len(ids[name]) != 1:
+            return line
+        return f"{before}[{ids[name][0]}]{after}"
+
+    return "\n".join(map(fix, answer.split("\n")))
+
+
 def collapse_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Merge rows that repeat an ID (SQL joins return one row per technology)."""
     if not rows or not all(isinstance(r, dict) and r.get("id") for r in rows):

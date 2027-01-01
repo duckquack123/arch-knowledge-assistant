@@ -1,5 +1,6 @@
 """End-to-end orchestration pipeline for Architecture Knowledge Assistant (AKA)."""
 import logging
+import re
 import time
 from typing import Any, Dict, List, Optional
 
@@ -9,12 +10,20 @@ from aka.datasets import SYNTHETIC, DatasetProfile
 from aka.governance import governance_layer
 from aka.graph_tool import GraphTool
 from aka.rag_tool import RAGTool
-from aka.router import Router, router
+from aka.router import Router, RouterOutput, ToolCall, router
 from aka.sql_tool import SQLTool
 from aka.standards import uncheckable_clauses
 from aka.tracing import traceable
 
 logger = logging.getLogger(__name__)
+
+
+def asks_direct_only(question: str) -> bool:
+    """True for "what does X directly depend on", False for "directly or indirectly"."""
+    q = question.lower()
+    return bool(re.search(r"\b(direct|directly|immediate)\b", q)) and not re.search(
+        r"\b(indirect|indirectly|transitive|transitively)\b", q
+    )
 
 
 class ArchitecturePipeline:
@@ -76,7 +85,20 @@ class ArchitecturePipeline:
             }
 
         # 2. Router Decision
-        route_decision = self.router.route_query(question)
+        not_recorded, sql_only = self.profile.not_recorded_pattern, self.profile.sql_pattern
+        if not_recorded and re.search(not_recorded, question, re.I):
+            route_decision = RouterOutput(
+                route="not_recorded", reasoning_summary="The dataset has no such field.", source="rule"
+            )
+        elif sql_only and re.search(sql_only, question, re.I):
+            route_decision = RouterOutput(
+                route="sql",
+                tools=[ToolCall(name="sql_query", args={"question": question})],
+                reasoning_summary="The question filters on a field recorded in the inventory.",
+                source="rule",
+            )
+        else:
+            route_decision = self.router.route_query(question)
         route = route_decision.route
         if route == "graph" and route_decision.tools and route_decision.tools[0].name not in self.profile.graph_tools:
             route = "not_recorded"
@@ -124,6 +146,9 @@ class ArchitecturePipeline:
             tool_name = tool_call.name if tool_call else "downstream_impact"
             tool_args = tool_call.args if tool_call else {"app": question}
 
+            if tool_name in ("downstream_impact", "upstream_dependencies") and asks_direct_only(question):
+                tool_args = {**tool_args, "depth": 1}
+
             # The router sometimes passes a technology ("Oracle 12c") to an application tool.
             # Look it up as a technology when no application has that name.
             if tool_name in ("downstream_impact", "upstream_dependencies"):
@@ -152,7 +177,9 @@ class ArchitecturePipeline:
 
             elif tool_name == "lifecycle_risk":
                 # For viewer, lifecycle_risk masks criticality tiers
-                status = "Retire" if str(tool_args.get("status") or "").lower() == "retire" else None
+                # The router sometimes adds "Retire" to questions about end-of-life in general
+                asked_retiring = "retir" in question.lower()
+                status = "Retire" if asked_retiring and str(tool_args.get("status") or "").lower() == "retire" else None
                 graph_res = self.graph_tool.lifecycle_risk(role=role, status=status)
                 tools_called.append({"name": "lifecycle_risk", "args": {"role": role, "status": status}})
                 raw_evidence["lifecycle_risk"] = graph_res

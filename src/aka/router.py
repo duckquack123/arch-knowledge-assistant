@@ -42,8 +42,8 @@ class RouterOutput(BaseModel):
     reasoning_summary: str = Field(
         description="Exactly one concise sentence explaining why this route was selected"
     )
-    # Set by the Router, never trusted from LLM output: "llm" or "heuristic" (fallback)
-    source: Literal["llm", "heuristic"] = Field(default="llm", exclude=True)
+    # Never trusted from LLM output: "llm", "heuristic" (fallback) or "rule" (decided before the LLM)
+    source: Literal["llm", "heuristic", "rule"] = Field(default="llm", exclude=True)
 
 
 ROUTER_SYSTEM_PROMPT = """You are an expert Enterprise Architecture query router.

@@ -1,276 +1,362 @@
-"""Streamlit Application for Architecture Knowledge Assistant (AKA).
+"""Streamlit web app for the Architecture Knowledge Assistant (AKA).
 
-Features:
-- Role selector in the sidebar (architect, analyst, viewer)
-- Chat interface with conversational history
-- Expandable evidence panel with route chosen, SQL/Graph tool calls, retrieved standards clauses with IDs, and latency
-- Dependency subgraph visualization for impact questions (NetworkX + Matplotlib color-coded by lifecycle status)
-- Architect-only Audit Log tab showing recent query records
-- Prominent synthetic data prototype disclaimers and footer
+Three views: the assistant, an overview of the data, and the audit log (architect only).
+Colours and fonts are in .streamlit/config.toml; diagrams come from aka.viz.
 """
-
+import re
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
+
+import altair as alt
+import httpx
+import pandas as pd
 import streamlit as st
-import matplotlib.pyplot as plt
-import networkx as nx
 
 # Add src to path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from aka.answer_checks import ID
 from aka.config import settings
-from aka.db import get_schema_for_prompt
-from aka.governance import governance_layer
 from aka.datasets import DATASET_KEYS, get_pipeline
+from aka.db import get_connection, get_schema_for_prompt
 from aka.gitlab import PROFILE as GITLAB, SCHEMA_PROMPT as GITLAB_SCHEMA
-from aka.viz import impact_subgraph
+from aka.governance import governance_layer
+from aka.viz import LAYER_NAMES, impact_dot, path_dot
 
 st.set_page_config(
-    page_title="Architecture Knowledge Assistant (AKA)",
-    page_icon="🏛️",
+    page_title="Architecture Knowledge Assistant",
+    page_icon=":material/account_tree:",
     layout="wide",
 )
 
-# Header & Prototype Warning Banner
-st.title("🏛️ Architecture Knowledge Assistant (AKA)")
-# Dataset
-dataset = st.sidebar.selectbox(
-    "Dataset:",
-    options=DATASET_KEYS,
-    format_func={"synthetic": "Synthetic bank (invented)", "gitlab": GITLAB.label}.get,
+st.html("""
+<style>
+.stMainBlockContainer { max-width: 72rem; padding-top: 4.75rem; }
+.aka-hero {
+  color: #fff; border-radius: 0.75rem; padding: 1.6rem 1.9rem;
+  background-color: #123a6d;
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  display: flex; flex-wrap: wrap; gap: 1.2rem 3rem; align-items: center; justify-content: space-between;
+}
+.aka-hero h1 { color: #fff; font-size: 1.75rem; line-height: 1.2; margin: 0; padding: 0; text-wrap: balance; }
+.aka-hero p { margin: .4rem 0 0; color: #cfdef0; max-width: 29rem; }
+.aka-facts { display: flex; gap: 1.8rem; margin: 0; padding: 0; }
+.aka-facts div { display: flex; flex-direction: column-reverse; margin: 0; }
+.aka-facts dd { margin: 0; padding: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.2; }
+.aka-facts dt { color: #cfdef0; font-size: .85rem; font-weight: 400; }
+[class*="st-key-example_"] button { justify-content: flex-start; text-align: left; min-height: 3.6rem; }
+[class*="st-key-example_"] button > div { justify-content: flex-start; }
+[class*="st-key-example_"] button p { white-space: normal; overflow: visible; text-align: left; }
+</style>
+""")
+
+LIFECYCLE_ORDER = ["Adopt", "Hold", "Retire", "End-of-Life"]
+ROUTES = {
+    "sql": ("Database query", "database"),
+    "graph": ("Dependency graph", "account_tree"),
+    "rag": ("Standards search", "menu_book"),
+    "hybrid": ("Database and standards", "join_inner"),
+    "not_recorded": ("Not in this data", "do_not_disturb_on"),
+    "out_of_scope": ("Out of scope", "block"),
+}
+ROLE_NOTES = {
+    "architect": "Sees every field and the audit log.",
+    "analyst": "Owner emails are hidden.",
+    "viewer": "Owner names, emails and criticality are hidden.",
+}
+EXAMPLES = {
+    "synthetic": [
+        ("What applications are impacted if Core Payment Gateway fails?", "account_tree"),
+        ("How many applications does each business unit manage?", "database"),
+        ("What is the multi-factor authentication requirement for Tier 1 apps?", "menu_book"),
+        ("Which Tier 1 applications use technologies that violate standard EOL-1.4?", "join_inner"),
+        ("Which applications are scheduled for retirement but have active dependents?", "account_tree"),
+        ("Show me the owner email for APP-001", "lock"),
+    ],
+    "gitlab": [
+        ("Which services are affected if Redis fails?", "account_tree"),
+        ("What does the Container Registry depend on?", "account_tree"),
+        ("How many services does each team own?", "database"),
+        ("Which services have no monitoring dashboard?", "database"),
+        ("How is the ledger service connected to Consul?", "account_tree"),
+        ("When will Gitaly be retired?", "do_not_disturb_on"),
+    ],
+}
+
+
+# --- Data helpers ---
+@st.cache_data(ttl=600, show_spinner=False)
+def overview_counts(key: str) -> dict:
+    """Counts for the header and the overview charts. Uses only fields that every role may see."""
+    db_path = get_pipeline(key).sql_tool.db_path
+
+    with closing(get_connection(read_only=True, db_path=db_path)) as conn:
+        def groups(sql: str) -> list:
+            return [(str(name), count) for name, count in map(tuple, conn.execute(sql))]
+
+        def total(table: str) -> int:
+            return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+        if key == "gitlab":
+            layers = groups("SELECT tier, COUNT(*) FROM services WHERE tier IS NOT NULL GROUP BY tier ORDER BY 2 DESC")
+            return {
+                "facts": [("Services", total("services WHERE in_catalog = 1")), ("Dependencies", total("dependencies"))],
+                "charts": [
+                    ("Services by layer", [(LAYER_NAMES.get(n, n).capitalize(), c) for n, c in layers]),
+                    ("Teams owning the most services", groups(
+                        "SELECT owner_team, COUNT(*) FROM services WHERE owner_team IS NOT NULL "
+                        "AND owner_team != 'reliability_unowned' GROUP BY owner_team ORDER BY 2 DESC, 1 LIMIT 8")),
+                ],
+            }
+        lifecycle = dict(groups("SELECT lifecycle_status, COUNT(*) FROM applications GROUP BY 1"))
+        return {
+            "facts": [
+                ("Applications", total("applications")), ("Dependencies", total("dependencies")),
+                ("Technologies", total("technologies")),
+            ],
+            "charts": [
+                ("Applications by lifecycle status", [(s, lifecycle.get(s, 0)) for s in LIFECYCLE_ORDER]),
+                ("Applications by business unit", groups(
+                    "SELECT business_unit, COUNT(*) FROM applications GROUP BY 1 ORDER BY 2 DESC, 1")),
+            ],
+        }
+
+
+@st.cache_data(ttl=20, show_spinner=False)
+def llm_is_ready() -> bool:
+    """True if the configured server answers and serves the configured model."""
+    try:
+        reply = httpx.get(
+            f"{settings.vllm_base_url}/models", timeout=1.5,
+            headers={"Authorization": f"Bearer {settings.vllm_api_key}"},
+        )
+        return settings.llm_model in [model["id"] for model in reply.json()["data"]]
+    except Exception:
+        return False
+
+
+def bar_chart(title: str, rows: list) -> None:
+    dark = st.context.theme.type == "dark"
+    ink, color = ("#e4ecf5", "#338ced") if dark else ("#14263b", "#257de0")
+    base = alt.Chart(pd.DataFrame(rows, columns=["Group", "Count"])).encode(
+        x=alt.X("Count:Q", axis=None),
+        y=alt.Y("Group:N", sort=None, title=None,
+                axis=alt.Axis(ticks=False, domain=False, labelPadding=8, labelLimit=240, labelFontSize=13, labelColor=ink)),
+        tooltip=["Group", "Count"],
+    )
+    bars = base.mark_bar(size=18, color=color, cornerRadiusTopRight=4, cornerRadiusBottomRight=4)
+    values = base.mark_text(align="left", dx=6, fontSize=13, color=ink).encode(text="Count:Q")
+    st.markdown(f"**{title}**")
+    st.altair_chart((bars + values).properties(height=32 * len(rows)).configure_view(stroke=None), width="stretch")
+
+
+# --- Answers ---
+def with_id_badges(text: str) -> str:
+    """Show cited IDs such as [APP-001] as badges."""
+    return re.sub(rf"(?<!`)\[({ID})\](?![(`])", r":blue-badge[\1]", text)
+
+
+def render_response(res: dict) -> None:
+    """The answer first; a diagram (where one helps) and the evidence are one click away."""
+    evidence = res.get("evidence", {})
+    evidence_ids = res.get("evidence_ids") or []
+    impact = evidence.get("downstream_impact", {})
+    steps = evidence.get("shortest_dependency_path", {}).get("steps")
+    diagram = "Impact map" if impact.get("impacted_applications") else "Dependency path" if steps else None
+
+    names = ["Answer", *([diagram] if diagram else []), "Evidence"]
+    tabs = dict(zip(names, st.tabs(names)))
+
+    with tabs["Answer"]:
+        st.markdown(with_id_badges(res["answer"]))
+        label, icon = ROUTES.get(res.get("route"), ("Unknown route", "help"))
+        facts = [f":gray-badge[:material/{icon}: {label}]",
+                 f":gray-badge[:material/timer: {res.get('latency_ms', 0) / 1000:.1f} s]"]
+        if evidence_ids:
+            records = "1 record" if len(evidence_ids) == 1 else f"{len(evidence_ids)} records"
+            facts.append(f":gray-badge[:material/fact_check: {records} retrieved]")
+        st.markdown(" ".join(facts))
+
+    if diagram == "Impact map":
+        with tabs[diagram]:
+            dot, shown = impact_dot(
+                impact.get("root_app_id", ""), impact.get("root_app_name", "Target"),
+                impact["impacted_applications"], impact.get("dependency_edges", []), limit=12,
+            )
+            total = len(impact["impacted_applications"])
+            closest = f"The {shown} closest of {total} affected. " if shown < total else ""
+            st.caption(f"{closest}Each arrow points to what the box relies on.")
+            st.graphviz_chart(dot, width="stretch")
+    elif diagram:
+        with tabs[diagram]:
+            st.caption("Each arrow points to what the box relies on.")
+            st.graphviz_chart(path_dot(steps), width="stretch")
+
+    with tabs["Evidence"]:
+        st.markdown(res.get("reasoning_summary") or "No reasoning was recorded.")
+        if res.get("executed_sql"):
+            st.markdown("**Query**")
+            st.code(res["executed_sql"], language="sql", wrap_lines=True)
+        clauses = evidence.get("standards", {}).get("clauses", [])
+        if clauses:
+            st.markdown("**Standards clauses found**")
+            for clause in clauses:
+                st.markdown(f":blue-badge[{clause['clause_id']}] {clause['clause_title']} ({clause['document_title']})")
+        if evidence_ids:
+            st.markdown("**Records retrieved**")
+            st.markdown(" ".join(f"`{item}`" for item in evidence_ids))
+
+
+def ask(question: str) -> None:
+    st.session_state["preset_question"] = question
+
+
+# --- Sidebar ---
+with st.sidebar:
+    dataset = st.selectbox(
+        "Dataset",
+        options=DATASET_KEYS,
+        format_func={"synthetic": "Synthetic bank (invented)", "gitlab": GITLAB.label}.get,
+    )
+    is_gitlab = dataset == "gitlab"
+    selected_role = st.selectbox("View as", options=settings.roles, format_func=str.capitalize)
+    st.caption("This data is public, so roles only affect the audit log." if is_gitlab else ROLE_NOTES[selected_role])
+
+# Each dataset and role has its own history: answers given to an architect can contain fields that
+# are masked for other roles, so they must not stay visible after a role switch.
+messages = st.session_state.setdefault("messages_by_role", {}).setdefault((dataset, selected_role), [])
+
+with st.sidebar:
+    st.button("New conversation", icon=":material/add_comment:", on_click=messages.clear,
+              disabled=not messages, width="stretch")
+    st.divider()
+    if llm_is_ready():
+        st.markdown(":green-badge[:material/check_circle: Language model connected]")
+    else:
+        st.markdown(":orange-badge[:material/warning: Language model offline]")
+        st.caption("Answers use simple keyword rules and plain lists until it is back.")
+    st.caption(f"Model: {settings.llm_model.split('/')[-1]}")
+    if not is_gitlab:
+        st.caption(f"Dates are judged as of {settings.as_of_date}.")
+
+# --- Header ---
+counts = overview_counts(dataset)
+facts_html = "".join(f"<div><dt>{name}</dt><dd>{value:,}</dd></div>" for name, value in counts["facts"])
+intro = (
+    "Ask about the services that run GitLab.com, who owns them, and what depends on what." if is_gitlab
+    else "Ask about applications, what depends on what, and the standards they follow."
 )
-is_gitlab = dataset == "gitlab"
+st.html(
+    f"<header class='aka-hero'><div><h1>Architecture Knowledge Assistant</h1><p>{intro} Every answer shows its evidence.</p>"
+    f"</div><dl class='aka-facts'>{facts_html}</dl></header>"
+)
 if is_gitlab:
     st.info(
-        "**REAL PUBLIC DATA** — services that run GitLab.com, from GitLab's "
-        "[service catalog](https://gitlab.com/gitlab-com/runbooks) (MIT licensed, pinned snapshot). "
-        "GitLab declares dependencies for only some services. This project is not affiliated with GitLab."
+        "**REAL PUBLIC DATA** from GitLab's [service catalog](https://gitlab.com/gitlab-com/runbooks) "
+        "(MIT licensed, pinned snapshot). GitLab declares dependencies for only some services. "
+        "This project is not affiliated with GitLab.",
+        icon=":material/public:",
     )
 else:
     st.warning(
-        "⚠️ **PROTOTYPE ON SYNTHETIC DATA** — All applications, owners, dependencies, and standards are synthetic. "
-        "Answers require human review under Enterprise Architecture Governance."
+        "**PROTOTYPE ON SYNTHETIC DATA.** All applications, owners, dependencies and standards are invented. "
+        "Have a person review answers before acting on them.",
+        icon=":material/science:",
     )
 
-# Sidebar
-st.sidebar.header("🔐 User Profile & Governance")
-selected_role = st.sidebar.selectbox(
-    "Select Active Role:",
-    options=["architect", "analyst", "viewer"],
-    index=0,
-    help=(
-        "architect: Full access to all fields & audit logs.\n"
-        "analyst: Masked owner emails.\n"
-        "viewer: Masked emails, owner names, and criticality tiers."
-    ),
-)
+VIEWS = {"Assistant": ":material/forum:", "Overview": ":material/bar_chart:", "Audit log": ":material/history:"}
+view = st.segmented_control(
+    "View", options=list(VIEWS), default="Assistant", format_func=lambda name: f"{VIEWS[name]} {name}",
+    label_visibility="collapsed", key="view",
+) or "Assistant"
 
-st.sidebar.markdown(f"**Current Role:** `{selected_role}`")
-if is_gitlab:
-    st.sidebar.caption("This data is public, so roles only affect the audit log.")
-else:
-    st.sidebar.markdown(f"**Reference Date:** `{settings.as_of_date}`")
-st.sidebar.markdown(f"**LLM Model:** `{settings.llm_model}`")
+# --- Assistant ---
+if view == "Assistant":
+    typed = st.chat_input("Ask about services, owners or dependencies" if is_gitlab
+                          else "Ask about applications, dependencies, technologies or standards")
+    question = st.session_state.pop("preset_question", None) or typed
 
-st.sidebar.markdown("---")
-st.sidebar.markdown("### 💡 Example Prompts")
-example_prompts = [
-    "What applications are impacted if Core Payment Gateway fails?",
-    "How many applications does each business unit manage?",
-    "What is the multi-factor authentication requirement for Tier 1 apps?",
-    "Which Tier 1 applications use technologies that violate standard EOL-1.4?",
-    "Which applications are scheduled for retirement but have active dependents?",
-    "Show me the owner email for APP-001",
-]
-if is_gitlab:
-    example_prompts = [
-        "Which services are affected if Redis fails?",
-        "What does the Container Registry depend on?",
-        "How many services does each team own?",
-        "Which services have no monitoring dashboard?",
-        "When will Gitaly be retired?",
-    ]
-for ex in example_prompts:
-    if st.sidebar.button(ex, key=f"ex_{ex[:20]}"):
-        st.session_state["user_input_preset"] = ex
-
-
-def render_impact_graph(root_app_name: str, root_app_id: str, impacted_apps: list, dependency_edges: list):
-    """Draw a clean dependency impact subgraph color-coded by lifecycle status."""
-    if not impacted_apps:
-        st.info("No downstream dependents to visualize.")
-        return
-
-    shown_ids, shown_edges = impact_subgraph(root_app_id, dependency_edges)
-    metadata = {app["id"]: app for app in impacted_apps}
-    if len(shown_ids) < len(impacted_apps):
-        st.caption(f"Showing the {len(shown_ids)} closest of {len(impacted_apps)} impacted applications.")
-
-    G = nx.DiGraph()
-    G.add_node(root_app_id, name=root_app_name, lifecycle="Root", is_root=True)
-
-    status_colors = {
-        "Adopt": "#2ecc71",       # Green
-        "Hold": "#f1c40f",        # Yellow/Gold
-        "Retire": "#e67e22",      # Orange
-        "End-of-Life": "#e74c3c",  # Red
-        "Root": "#3498db",        # Blue
-        # GitLab services have no lifecycle status, so their layer is shown instead
-        "sv": "#2ecc71", "lb": "#9b59b6", "stor": "#e67e22", "db": "#f1c40f", "inf": "#95a5a6",
-    }
-
-    for app_id in shown_ids:
-        app = metadata[app_id]
-        G.add_node(app_id, name=app["name"], lifecycle=app.get("lifecycle_status") or app.get("tier"), is_root=False)
-    G.add_edges_from(shown_edges)  # arrow: dependent -> the application it relies on
-
-    fig, ax = plt.subplots(figsize=(10, 6))
-    fig.patch.set_facecolor("#1e1e1e")
-    ax.set_facecolor("#1e1e1e")
-
-    pos = nx.spring_layout(G, k=0.9, seed=42)
-
-    node_colors = [status_colors.get(G.nodes[n].get("lifecycle", "Adopt"), "#95a5a6") for n in G.nodes()]
-    node_sizes = [1400 if G.nodes[n].get("is_root") else 800 for n in G.nodes()]
-
-    nx.draw_networkx_nodes(G, pos, node_color=node_colors, node_size=node_sizes, alpha=0.9, ax=ax)
-    nx.draw_networkx_edges(G, pos, edge_color="#7f8c8d", arrows=True, arrowsize=14, width=1.5, ax=ax)
-
-    labels = {n: f"{n}\n{G.nodes[n].get('name')[:14]}" for n in G.nodes()}
-    nx.draw_networkx_labels(G, pos, labels=labels, font_size=8, font_color="white", ax=ax)
-
-    ax.axis("off")
-    st.pyplot(fig)
-    plt.close(fig)
-
-
-def render_evidence(res: dict):
-    """Expandable panel with the route, query and evidence behind an answer."""
-    evidence = res.get("evidence", {})
-    with st.expander(f"🔍 Evidence & Execution Trace ({res.get('route', 'unknown').upper()}) — {res.get('latency_ms', 0)} ms"):
-        st.markdown(f"**Route Selected:** `{res.get('route')}`")
-        st.markdown(f"**Reasoning:** {res.get('reasoning_summary', 'N/A')}")
-        if res.get("executed_sql"):
-            st.markdown("**Executed SQL Query:**")
-            st.code(res["executed_sql"], language="sql")
-        if res.get("evidence_ids"):
-            st.markdown(f"**Evidence IDs Retrieved ({len(res['evidence_ids'])}):** `{', '.join(res['evidence_ids'])}`")
-        clauses = evidence.get("standards", {}).get("clauses", [])
-        if clauses:
-            st.markdown(f"**Retrieved Standards Clauses ({len(clauses)}):**")
-            for c in clauses:
-                st.markdown(f"- **[{c['clause_id']}] {c['clause_title']}** ({c['document_title']}) - *Score: {c.get('score')}*")
-        impact = evidence.get("downstream_impact", {})
-        if impact.get("impacted_applications"):
-            st.markdown(f"**Impacted Dependents Visualization ({impact.get('total_impacted_dependents')} total):**")
-            render_impact_graph(
-                root_app_name=impact.get("root_app_name", "Target"),
-                root_app_id=impact.get("root_app_id", ""),
-                impacted_apps=impact["impacted_applications"],
-                dependency_edges=impact.get("dependency_edges", []),
+    if not messages and not question:
+        st.subheader("Try a question")
+        columns = st.columns(2)
+        for number, (example, icon) in enumerate(EXAMPLES[dataset]):
+            columns[number % 2].button(
+                example, icon=f":material/{icon}:", key=f"example_{dataset}_{number}",
+                on_click=ask, args=(example,), width="stretch",
             )
 
-
-# Main Interface Tabs
-tab_chat, tab_audit, tab_catalog = st.tabs(["💬 Assistant Chat", "📜 Audit Log", "📚 Architecture Catalog"])
-
-# --- Tab 1: Chat Interface ---
-with tab_chat:
-    # Each dataset and role has its own history: answers given to an architect can contain fields that
-    # are masked for other roles, so they must not stay visible after a role switch.
-    messages = st.session_state.setdefault("messages_by_role", {}).setdefault((dataset, selected_role), [])
-
-    for msg in messages:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-            if "evidence_data" in msg:
-                render_evidence(msg["evidence_data"])
-
-    # Chat input
-    user_query = st.chat_input("Ask a question about applications, dependencies, technologies, or architecture standards...")
-    preset = st.session_state.pop("user_input_preset", None)
-    query_to_run = preset or user_query
-
-    if query_to_run:
-        # User message
-        messages.append({"role": "user", "content": query_to_run})
-        with st.chat_message("user"):
-            st.markdown(query_to_run)
-
-        # Assistant thinking & processing
-        with st.chat_message("assistant"):
-            with st.spinner(f"Analyzing architecture repository as [{selected_role}]..."):
-                response = get_pipeline(dataset).process(query_to_run, role=selected_role)
-
-            st.markdown(response["answer"])
-
-            render_evidence(response)
-
-            # Save in history
-            messages.append({
-                "role": "assistant",
-                "content": response["answer"],
-                "evidence_data": response,
-            })
-
-
-# --- Tab 2: Audit Log (Architect only) ---
-with tab_audit:
-    st.subheader("📜 Enterprise Governance Audit Trail")
-    if selected_role != "architect":
-        st.error(
-            f"🚫 **Access Denied**: Audit log viewing is restricted exclusively to the **architect** role. "
-            f"Your active role is `{selected_role}`."
-        )
-    else:
-        try:
-            logs = governance_layer.get_audit_logs(role=selected_role, limit=30)
-            if not logs:
-                st.info("No audit log records recorded yet.")
+    for message in messages:
+        with st.chat_message(message["role"], avatar=message["avatar"]):
+            if "response" in message:
+                render_response(message["response"])
             else:
-                st.markdown(f"Displaying last {len(logs)} queries logged under governance:")
-                st.dataframe(
-                    logs,
-                    column_config={
-                        "timestamp": "Timestamp (UTC)",
-                        "role": "Role",
-                        "question": "Question",
-                        "route": "Route",
-                        "refusal_flag": "Refused?",
-                        "latency_ms": "Latency (ms)",
-                        "answer_text": "Answer Preview",
-                    },
-                    use_container_width=True,
-                )
-        except Exception as e:
-            st.error(f"Error fetching audit records: {e}")
+                st.markdown(message["content"])
 
+    if question:
+        messages.append({"role": "user", "avatar": ":material/person:", "content": question})
+        with st.chat_message("user", avatar=":material/person:"):
+            st.markdown(question)
+        with st.chat_message("assistant", avatar=":material/account_tree:"):
+            with st.spinner("Looking through the repository"):
+                response = get_pipeline(dataset).process(question, role=selected_role)
+        messages.append({"role": "assistant", "avatar": ":material/account_tree:", "response": response})
+        st.rerun()  # draw the answer from history, so the sidebar also knows the conversation has started
 
-# --- Tab 3: Catalog & Standards Overview ---
-with tab_catalog:
-    st.subheader("📚 Schema Reference & Standards Baseline")
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("### Relational Database Schema")
-        st.code(GITLAB_SCHEMA if is_gitlab else get_schema_for_prompt(), language="markdown")
-    with col2:
-        st.markdown("### Standards Documents Indexed")
-        standards_dir = settings.get_standards_dir()
-        if is_gitlab:
-            st.info("The GitLab dataset has no standards documents.")
-        elif standards_dir.exists():
-            for f in sorted(standards_dir.glob("*.md")):
-                st.markdown(f"- 📄 `{f.name}`")
-        else:
-            st.info("Standards directory not found.")
+# --- Overview ---
+elif view == "Overview":
+    for column, (title, rows) in zip(st.columns(2, gap="large"), counts["charts"]):
+        with column:
+            bar_chart(title, rows)
 
-st.markdown("---")
-st.markdown(
-    "<div style='text-align: center; color: #888888; font-size: 0.85em;'>"
-    "Architecture Knowledge Assistant (AKA) Prototype | "
-    "Answers require human review under enterprise architecture governance."
-    "</div>",
-    unsafe_allow_html=True,
-)
+    if not is_gitlab:
+        st.subheader("Standards")
+        for path in sorted(settings.get_standards_dir().glob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            heading = re.search(r"^#\s+(.+)$", text, re.M)
+            with st.expander(heading.group(1) if heading else path.stem, icon=":material/description:"):
+                st.markdown(re.sub(r"^#\s+.+\n", "", text, count=1))
+    st.subheader("Database schema")
+    with st.expander("Tables and columns the assistant can query", icon=":material/table:"):
+        st.code(GITLAB_SCHEMA if is_gitlab else get_schema_for_prompt(), language="markdown", wrap_lines=True)
 
+# --- Audit log (architect only) ---
+elif selected_role != "architect":
+    st.error(
+        f"Only the architect role can open the audit log. You are viewing as {selected_role}.",
+        icon=":material/lock:",
+    )
+else:
+    try:
+        logs = governance_layer.get_audit_logs(role=selected_role, limit=50)
+    except (sqlite3.Error, PermissionError) as error:
+        st.error(f"The audit log could not be read: {error}")
+        logs = None
+    if logs == []:
+        st.info("No questions have been logged yet.")
+    elif logs:
+        st.caption(f"The last {len(logs)} questions, newest first. Both datasets share this log.")
+        table = pd.DataFrame(logs)
+        table["timestamp"] = pd.to_datetime(table["timestamp"], utc=True, errors="coerce")
+        table["latency_ms"] = table["latency_ms"] / 1000
+        table["refusal_flag"] = table["refusal_flag"].astype(bool)
+        table["route"] = table["route"].map(lambda route: ROUTES.get(route, (route,))[0])
+        st.dataframe(
+            table,
+            column_order=["timestamp", "role", "question", "route", "refusal_flag", "latency_ms", "answer_text"],
+            column_config={
+                "timestamp": st.column_config.DatetimeColumn("Time (UTC)", format="D MMM, HH:mm", width=120),
+                "role": st.column_config.TextColumn("Role", width="small"),
+                "question": st.column_config.TextColumn("Question", width=330),
+                "route": st.column_config.TextColumn("Answered by", width=160),
+                "refusal_flag": st.column_config.CheckboxColumn("Declined", width="small"),
+                "latency_ms": st.column_config.NumberColumn("Seconds", format="%.1f", width="small"),
+                "answer_text": "Answer",
+            },
+            hide_index=True, width="stretch", height=520,
+        )
