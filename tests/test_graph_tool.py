@@ -83,3 +83,9 @@ def test_lifecycle_risk_viewer_masking():
     assert res_viewer["risk_ranking"][0].get("critical_dependent_count") == "[MASKED_FOR_VIEWER]"
     assert "app_criticality" not in res_viewer["risk_ranking"][0]
 
+
+
+def test_lifecycle_risk_status_filter():
+    ranking = GraphTool().lifecycle_risk(role="viewer", status="Retire")["risk_ranking"]
+    assert ranking and {r["lifecycle_status"] for r in ranking} == {"Retire"}
+    assert len(ranking) < len(GraphTool().lifecycle_risk(role="viewer")["risk_ranking"])

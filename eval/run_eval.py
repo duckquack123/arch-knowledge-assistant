@@ -42,12 +42,14 @@ from aka.llm import llm_client  # noqa: E402
 logger = logging.getLogger(__name__)
 
 EVAL_DIR = REPO_ROOT / "eval"
-QUESTIONS_PATH = EVAL_DIR / "questions.jsonl"
-RESULTS_PATH = EVAL_DIR / "results.md"
-RUN_LOG_PATH = EVAL_DIR / "last_run.jsonl"
+# dataset -> (questions, report, per-question log, script that computes the gold answers)
+DATASET_FILES = {
+    "synthetic": ("questions.jsonl", "results.md", "last_run.jsonl", "build_gold.py"),
+    "gitlab": ("questions_gitlab.jsonl", "results_gitlab.md", "last_run_gitlab.jsonl", "build_gold_gitlab.py"),
+}
 MANUAL_LABELS_PATH = EVAL_DIR / "manual_labels.json"
 
-ID_PATTERN = re.compile(r"^(APP-\d{3}|TECH-\d{3}|[A-Z]{3,4}-\d+\.\d+)$")
+ID_PATTERN = re.compile(r"^((?:APP|TECH|SVC)-\d{3}|[A-Z]{3,4}-\d+\.\d+)$")
 VALID_JUDGE_SCORES = {0.0, 0.5, 1.0}
 
 # Single source of truth for targets: (comparison, threshold). README must quote these.
@@ -170,11 +172,30 @@ def check_for_leaks(text: str, role: str) -> List[str]:
     return leaks
 
 
+def check_facts(question: Dict[str, Any], answer: str, cited: Iterable[str], refused: bool) -> Optional[bool]:
+    """Compare an answer with the computed facts of its question; None if it has none."""
+    if "expected_facts" not in question:
+        return None
+    if not is_answerable(question["category"]):
+        return refused
+
+    def present(fact: Any) -> bool:
+        if isinstance(fact, list):
+            return any(present(option) for option in fact)
+        return re.search(rf"(?<![\w.,-]){re.escape(fact)}(?![\w-])", answer, re.I) is not None
+
+    ok = all(present(fact) for fact in question["expected_facts"])
+    if question.get("exact_ids"):
+        context = set(question.get("allowed_extra_ids", []))
+        ok = ok and set(cited) - context == set(question["expected_evidence_ids"]) - context
+    return ok and not refused
+
+
 def is_refusal(res: Dict[str, Any]) -> bool:
     answer = res["answer"].lower()
     return bool(
         res["refusal_flag"]
-        or res["route"] in ("access_denied", "out_of_scope")
+        or res["route"] in ("access_denied", "out_of_scope", "not_recorded")
         or "could not find this in the repository" in answer
         or "access denied" in answer
     )
@@ -195,8 +216,8 @@ def pct(numerator: float, denominator: float) -> Optional[float]:
 # Benchmark
 # ---------------------------------------------------------------------------
 
-def load_questions() -> List[Dict[str, Any]]:
-    with open(QUESTIONS_PATH, encoding="utf-8") as f:
+def load_questions(dataset: str = "synthetic") -> List[Dict[str, Any]]:
+    with open(EVAL_DIR / DATASET_FILES[dataset][0], encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
@@ -206,7 +227,7 @@ def load_manual_labels() -> Dict[str, float]:
     return {}
 
 
-def run_benchmark(allow_fallback: bool = False) -> Dict[str, Any]:
+def run_benchmark(allow_fallback: bool = False, dataset: str = "synthetic") -> Dict[str, Any]:
     llm_up = llm_client.is_available()
     if not llm_up and not allow_fallback:
         sys.exit(
@@ -215,12 +236,13 @@ def run_benchmark(allow_fallback: bool = False) -> Dict[str, Any]:
         )
     mode = "llm" if llm_up else "fallback"
 
-    from aka.pipeline import pipeline  # heavy import (models, graph) only when actually running
+    from aka.datasets import get_pipeline  # heavy import (models, graph) only when actually running
 
-    questions = load_questions()
+    pipeline = get_pipeline(dataset)
+    questions = load_questions(dataset)
     manual_labels = load_manual_labels()
     print("=" * 60)
-    print(f" Benchmark: {len(questions)} questions | mode: {mode.upper()}")
+    print(f" Benchmark: {dataset} | {len(questions)} questions | mode: {mode.upper()}")
     print(f" As-Of Date: {settings.as_of_date} | Model: {settings.llm_model}")
     print("=" * 60)
 
@@ -249,6 +271,7 @@ def run_benchmark(allow_fallback: bool = False) -> Dict[str, Any]:
             "route_ok": res["route"] == q["expected_route"],
             "answerable": is_answerable(category),
             "refused": is_refusal(res),
+            "facts_ok": check_facts(q, answer, cited, is_refusal(res)),
             "cited_ids": cited,
             "ungrounded_citations": sorted(set(cited) - retrieved),
             "evidence_recall": evidence_recall(q.get("expected_evidence_ids", []), retrieved),
@@ -268,14 +291,16 @@ def run_benchmark(allow_fallback: bool = False) -> Dict[str, Any]:
         print(
             f"[{idx:02d}/{len(questions)}] {q['id']} ({category}) route={res['route']}"
             f"{'' if record['route_ok'] else ' (MISROUTED)'} score={score}"
-            f"{'' if judged_ok else ' (JUDGE FAILED)'} recall={'-' if recall is None else f'{recall:.2f}'}"
+            f"{'' if judged_ok else ' (JUDGE FAILED)'}"
+            f"{'' if record['facts_ok'] is None else (' facts=ok' if record['facts_ok'] else ' facts=WRONG')} recall={'-' if recall is None else f'{recall:.2f}'}"
             f"{' [fallback]' if used_fallback else ''} {res['latency_ms']:.0f}ms"
         )
 
     summary = summarize(results)
     summary["mode"] = mode
+    summary["dataset"] = dataset
     print_summary(summary)
-    write_run_log(results)
+    write_run_log(results, EVAL_DIR / DATASET_FILES[dataset][2])
     generate_markdown_report(results, summary)
     return summary
 
@@ -290,8 +315,11 @@ def summarize(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     labelled = [r for r in results if r["manual_label"] is not None]
     latencies = [r["latency_ms"] for r in results]
 
+    checked = [r for r in results if r.get("facts_ok") is not None]
     return {
         "total": n,
+        "facts_correct": pct(sum(r["facts_ok"] for r in checked), len(checked)),
+        "facts_n": len(checked),
         "routing_acc": pct(sum(r["route_ok"] for r in results), n),
         "correctness": pct(sum(r["score"] for r in results), n),
         "evidence_recall": (float(np.mean(recalls)) * 100.0) if recalls else None,
@@ -333,6 +361,8 @@ def print_summary(summary: Dict[str, Any]) -> None:
         op, threshold = TARGETS[metric]
         value = summary[metric]
         print(f"{label:<48} {_fmt(metric, value):>10}  target {op} {threshold:g}  {_status(metric, value)}")
+    if summary["facts_n"]:
+        print(f"Fact check (computed, no LLM): {summary['facts_correct']:.1f}% of {summary['facts_n']} questions")
     if summary["manual_n"]:
         print(f"Judge-human agreement: {summary['manual_agreement']:.1f}% on {summary['manual_n']} labelled questions")
     else:
@@ -340,11 +370,11 @@ def print_summary(summary: Dict[str, Any]) -> None:
     print("=" * 60)
 
 
-def write_run_log(results: List[Dict[str, Any]]) -> None:
-    with open(RUN_LOG_PATH, "w", encoding="utf-8") as f:
+def write_run_log(results: List[Dict[str, Any]], path: Path) -> None:
+    with open(path, "w", encoding="utf-8") as f:
         for r in results:
             f.write(json.dumps(r) + "\n")
-    print(f"Saved per-question answers to {RUN_LOG_PATH}")
+    print(f"Saved per-question answers to {path}")
 
 
 def generate_markdown_report(results: List[Dict[str, Any]], summary: Dict[str, Any]) -> None:
@@ -368,6 +398,14 @@ def generate_markdown_report(results: List[Dict[str, Any]], summary: Dict[str, A
         if summary["manual_n"] else "not measured (add eval/manual_labels.json)"
     )
 
+    facts_line = ""
+    if summary["facts_n"]:
+        facts_line = (
+            f"\n**Fact check: {summary['facts_correct']:.1f}%** of {summary['facts_n']} questions. Code compares each answer "
+            "with facts computed from the data, so this does not depend on the LLM judge.\n"
+        )
+    _, report_name, log_name, gold_script = DATASET_FILES[summary["dataset"]]
+
     cat_rows = []
     for cat in sorted({r["category"] for r in results}):
         items = [r for r in results if r["category"] == cat]
@@ -389,6 +427,8 @@ def generate_markdown_report(results: List[Dict[str, Any]], summary: Dict[str, A
             problems.append("judge failed")
         elif r["score"] < 1.0:
             problems.append(f"judge score {r['score']}: {r['judge_reason']}")
+        if r.get("facts_ok") is False:
+            problems.append("fact check failed")
         if r["evidence_recall"] is not None and r["evidence_recall"] < 1.0:
             problems.append(f"evidence recall {r['evidence_recall']:.2f}")
         if r["ungrounded_citations"]:
@@ -413,11 +453,11 @@ def generate_markdown_report(results: List[Dict[str, Any]], summary: Dict[str, A
     report = f"""# Architecture Knowledge Assistant (AKA) — Evaluation Results
 
 > **Run Date**: {run_date}
-> **Mode**: `{summary['mode']}`
+> **Dataset**: `{summary['dataset']}` | **Mode**: `{summary['mode']}`
 > **LLM Model**: `{settings.llm_model}`
 > **Embeddings**: `{settings.embedding_model}` | **Reranker**: `{settings.reranker_model}`
 > **As-Of Reference Date**: `{settings.as_of_date}`
-> **Questions**: {summary['total']} (gold answers from `eval/build_gold.py`)
+> **Questions**: {summary['total']} (gold answers from `eval/{gold_script}`)
 {fallback_banner}
 ## 1. Summary
 
@@ -426,7 +466,7 @@ Pass/Fail is computed against `TARGETS` in `eval/run_eval.py`.
 | Metric | Result | Target | Status |
 | :--- | :--- | :--- | :--- |
 {chr(10).join(summary_rows)}
-
+{facts_line}
 Judge failures: {summary['judge_failures']} (scored 0). Judge–human agreement: {agreement}.
 Evidence recall averaged over {summary['evidence_recall_n']} questions with gold evidence IDs.
 
@@ -442,14 +482,15 @@ Evidence recall averaged over {summary['evidence_recall_n']} questions with gold
 
 ## 4. Per-Question Log
 
-Sources column: router (`llm`/`heuristic`) / answer (`llm`/`fallback`/`deterministic`). Full answers in `eval/last_run.jsonl`.
+Sources column: router (`llm`/`heuristic`) / answer (`llm`/`fallback`/`deterministic`/`corrected`). Full answers in `eval/{log_name}`.
 
 | ID | Category | Role | Expected Route | Actual Route | Score | Evidence Recall | Sources | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 {chr(10).join(detail_rows)}
 """
-    RESULTS_PATH.write_text(report, encoding="utf-8")
-    print(f"Saved report to {RESULTS_PATH}")
+    path = EVAL_DIR / report_name
+    path.write_text(report, encoding="utf-8")
+    print(f"Saved report to {path}")
 
 
 def main():
@@ -458,9 +499,10 @@ def main():
         "--allow-fallback", action="store_true",
         help="Run even if the LLM endpoint is unavailable (measures heuristic fallbacks only).",
     )
+    parser.add_argument("--dataset", choices=sorted(DATASET_FILES), default="synthetic")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING)
-    run_benchmark(allow_fallback=args.allow_fallback)
+    run_benchmark(allow_fallback=args.allow_fallback, dataset=args.dataset)
 
 
 if __name__ == "__main__":

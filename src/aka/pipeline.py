@@ -3,13 +3,15 @@ import logging
 import time
 from typing import Any, Dict, List, Optional
 
-from aka.answer import answer_synthesizer
+from aka.answer import AnswerSynthesizer
 from aka.config import settings
+from aka.datasets import SYNTHETIC, DatasetProfile
 from aka.governance import governance_layer
 from aka.graph_tool import GraphTool
 from aka.rag_tool import RAGTool
 from aka.router import Router, router
 from aka.sql_tool import SQLTool
+from aka.standards import uncheckable_clauses
 from aka.tracing import traceable
 
 logger = logging.getLogger(__name__)
@@ -21,13 +23,16 @@ class ArchitecturePipeline:
         graph_tool: Optional[GraphTool] = None,
         sql_tool: Optional[SQLTool] = None,
         rag_tool: Optional[RAGTool] = None,
+        router: Router = router,
+        profile: DatasetProfile = SYNTHETIC,
     ):
+        self.profile = profile
         self.governance = governance_layer
         self.router = router
         self.graph_tool = graph_tool or GraphTool()
         self.sql_tool = sql_tool or SQLTool()
-        self.rag_tool = rag_tool or RAGTool()
-        self.synthesizer = answer_synthesizer
+        self.rag_tool = rag_tool or (RAGTool() if profile.has_standards else None)
+        self.synthesizer = AnswerSynthesizer(profile)
 
     @traceable("aka_question")
     def process(self, question: str, role: str = "architect") -> Dict[str, Any]:
@@ -36,12 +41,16 @@ class ArchitecturePipeline:
         role = role.lower() if role and role.lower() in settings.roles else "viewer"
 
         # 1. Pre-execution Governance Check
-        denied_check = self.governance.check_access_intent(question, role=role)
+        denied_check = (
+            self.governance.check_access_intent(question, role=role) if self.profile.has_restricted_fields else None
+        )
+        # The audit log is shared by all datasets
+        audit_question = question if self.profile is SYNTHETIC else f"[{self.profile.key}] {question}"
         if denied_check:
             latency_ms = round((time.time() - start_time) * 1000, 2)
             self.governance.record_audit(
                 role=role,
-                question=question,
+                question=audit_question,
                 route="access_denied",
                 tools_called=[],
                 generated_sql="",
@@ -69,6 +78,10 @@ class ArchitecturePipeline:
         # 2. Router Decision
         route_decision = self.router.route_query(question)
         route = route_decision.route
+        if route == "graph" and route_decision.tools and route_decision.tools[0].name not in self.profile.graph_tools:
+            route = "not_recorded"
+        if route in ("rag", "hybrid") and not self.profile.has_standards:
+            route = "not_recorded"
         reasoning = route_decision.reasoning_summary
 
         tools_called: List[Dict[str, Any]] = []
@@ -79,7 +92,7 @@ class ArchitecturePipeline:
         access_denied_message = None
 
         # 3. Tool Execution
-        if route == "out_of_scope":
+        if route in ("out_of_scope", "not_recorded"):
             refusal_flag = True
 
         elif route == "rag":
@@ -111,6 +124,18 @@ class ArchitecturePipeline:
             tool_name = tool_call.name if tool_call else "downstream_impact"
             tool_args = tool_call.args if tool_call else {"app": question}
 
+            # The router sometimes passes a technology ("Oracle 12c") to an application tool.
+            # Look it up as a technology when no application has that name.
+            if tool_name in ("downstream_impact", "upstream_dependencies"):
+                target = str(tool_args.get("app") or "").strip()
+                if (
+                    "apps_by_technology" in self.profile.graph_tools
+                    and len(target) >= 3
+                    and self.graph_tool.resolve_app(target)["status"] == "not_found"
+                    and self.graph_tool.apps_by_technology(target)["applications"]
+                ):
+                    tool_name, tool_args = "apps_by_technology", {"tech_name": target}
+
             if tool_name == "downstream_impact":
                 app_target = tool_args.get("app", question)
                 depth = tool_args.get("depth", None)
@@ -127,8 +152,9 @@ class ArchitecturePipeline:
 
             elif tool_name == "lifecycle_risk":
                 # For viewer, lifecycle_risk masks criticality tiers
-                graph_res = self.graph_tool.lifecycle_risk(role=role)
-                tools_called.append({"name": "lifecycle_risk", "args": {"role": role}})
+                status = "Retire" if str(tool_args.get("status") or "").lower() == "retire" else None
+                graph_res = self.graph_tool.lifecycle_risk(role=role, status=status)
+                tools_called.append({"name": "lifecycle_risk", "args": {"role": role, "status": status}})
                 raw_evidence["lifecycle_risk"] = graph_res
 
             elif tool_name == "shortest_dependency_path":
@@ -160,8 +186,12 @@ class ArchitecturePipeline:
             for c in rag_res.get("clauses", []):
                 context_clauses += f"[{c['clause_id']}] {c['clause_title']}:\n{c['body']}\n\n"
 
-            sql_res = self.sql_tool.execute_sql(question, role=role, context_clause=context_clauses)
-            tools_called.append({"name": "sql_query", "args": {"question": question}})
+            not_checkable = uncheckable_clauses(question)
+            if not_checkable:
+                sql_res = {"status": "not_checkable", "clauses_not_checkable": not_checkable, "rows": []}
+            else:
+                sql_res = self.sql_tool.execute_sql(question, role=role, context_clause=context_clauses)
+                tools_called.append({"name": "sql_query", "args": {"question": question}})
             generated_sql = sql_res.get("generated_sql", "")
             executed_sql = sql_res.get("executed_sql", "")
             raw_evidence["sql_result"] = sql_res
@@ -198,7 +228,7 @@ class ArchitecturePipeline:
         # 7. Record in Audit Log
         self.governance.record_audit(
             role=role,
-            question=question,
+            question=audit_question,
             route=route,
             tools_called=tools_called,
             generated_sql=generated_sql,

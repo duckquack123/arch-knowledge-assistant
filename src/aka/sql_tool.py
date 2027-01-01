@@ -114,8 +114,22 @@ class AccessDeniedError(Exception):
 
 
 class SQLTool:
-    def __init__(self, db_path: Optional[str] = None):
+    def __init__(
+        self,
+        db_path: Optional[str] = None,
+        allowed_tables: Set[str] = ALLOWED_TABLES,
+        schema_prompt: Optional[str] = None,
+        few_shots: str = SQL_FEW_SHOTS,
+        table_rules: Tuple[str, str] = (
+            "2. Always write queries against base table 'applications' (do not use internal views directly).\n",
+            "4. Join tables using explicit foreign keys (app_technologies, dependencies).\n",
+        ),
+    ):
         self.db_path = db_path
+        self.allowed_tables = allowed_tables
+        self.schema_prompt = schema_prompt
+        self.few_shots = few_shots
+        self.table_rules = table_rules
 
     def validate_and_rewrite(
         self, raw_sql: str, role: str = "architect"
@@ -160,9 +174,9 @@ class SQLTool:
         for tbl in tree.find_all(exp.Table):
             t_name = tbl.name.lower()
             tables_found.add(t_name)
-            if t_name not in ALLOWED_TABLES:
+            if t_name not in self.allowed_tables:
                 raise SQLValidationError(
-                    f"Forbidden table access: '{t_name}'. Queries may only reference: {sorted(ALLOWED_TABLES)}"
+                    f"Forbidden table access: '{t_name}'. Queries may only reference: {sorted(self.allowed_tables)}"
                 )
 
         # 5. Role restrictions check (Prevent information leakage & distinguish access-denied from not-found)
@@ -207,20 +221,20 @@ class SQLTool:
         retry_error: Optional[str] = None,
     ) -> str:
         """Prompt LLM to generate SQL based on question, schema, and reference date."""
-        schema_text = get_schema_for_prompt()
+        schema_text = self.schema_prompt or get_schema_for_prompt()
         system_prompt = (
             "You are an expert enterprise architecture database query generator. "
             "Write valid, highly accurate SQLite queries based on the provided schema.\n"
             f"Reference AS_OF_DATE: {settings.as_of_date}\n"
             "Rules:\n"
             "1. Output ONLY the raw SQL query inside a markdown ```sql code block. No explanation.\n"
-            "2. Always write queries against base table 'applications' (do not use internal views directly).\n"
+            f"{self.table_rules[0]}"
             "3. Only use SELECT statements. Never use INSERT, UPDATE, DELETE, DROP, PRAGMA, or comments.\n"
-            "4. Join tables using explicit foreign keys (app_technologies, dependencies).\n"
+            f"{self.table_rules[1]}"
             f"5. All date comparisons must use '{settings.as_of_date}' as the current reference date.\n"
         )
 
-        user_content = f"Schema:\n{schema_text}\n\nFew-shot Examples:\n{SQL_FEW_SHOTS}\n\n"
+        user_content = f"Schema:\n{schema_text}\n\nFew-shot Examples:\n{self.few_shots}\n\n"
         if context_clause:
             user_content += f"Architecture Standard Context:\n{context_clause}\n\n"
         if retry_error:
@@ -238,6 +252,34 @@ class SQLTool:
         if match:
             return match.group(1).strip()
         return response.strip()
+
+    def _unknown_excluded_terms(self, sql: str, conn: sqlite3.Connection) -> List[str]:
+        """Values the query excludes on (NOT IN / NOT EXISTS / NOT LIKE) that occur nowhere in the data.
+
+        "Applications without OpenTelemetry" matches every application if the repository never
+        records OpenTelemetry at all, so such rows say nothing about who lacks it.
+        """
+        columns: Dict[str, List[str]] = {}
+        for table in self.allowed_tables:
+            for info in conn.execute(f"PRAGMA table_info({table})"):
+                columns.setdefault(info[1].lower(), []).append(table)
+
+        unknown = []
+        for literal in sqlglot.parse_one(sql, read="sqlite").find_all(exp.Literal):
+            predicate = literal.find_ancestor(exp.EQ, exp.Like, exp.In)
+            if not literal.is_string or predicate is None or predicate.find_ancestor(exp.Not) is None:
+                continue
+            column = predicate.this.find(exp.Column)
+            tables = columns.get(column.name.lower(), []) if column is not None else []
+            operator = "LIKE" if isinstance(predicate, exp.Like) else "="
+            if tables and not any(
+                conn.execute(
+                    f"SELECT 1 FROM {t} WHERE LOWER({column.name}) {operator} LOWER(?) LIMIT 1", (literal.this,)
+                ).fetchone()
+                for t in tables
+            ):
+                unknown.append(literal.this.strip("%"))
+        return sorted(set(unknown))
 
     @traceable("sql_query", run_type="tool")
     def execute_sql(
@@ -339,12 +381,15 @@ class SQLTool:
             col_names = [d[0] for d in cursor.description] if cursor.description else []
             raw_rows = cursor.fetchall()
             rows = [dict(zip(col_names, r)) for r in raw_rows]
+            unknown_terms = self._unknown_excluded_terms(rewritten_sql, conn) if rows else []
+            if unknown_terms:
+                rows = []
 
             # Collect evidence IDs from rows (IDs e.g. APP-XXX, TECH-XXX)
             evidence_ids = []
             for r in rows:
                 for k, v in r.items():
-                    if isinstance(v, str) and (v.startswith("APP-") or v.startswith("TECH-")):
+                    if isinstance(v, str) and v.startswith(("APP-", "TECH-", "SVC-")):
                         evidence_ids.append(v)
             evidence_ids = sorted(list(set(evidence_ids)))
 
@@ -356,6 +401,7 @@ class SQLTool:
                 "columns": col_names,
                 "rows": rows,
                 "row_count": len(rows),
+                **({"terms_not_in_data": unknown_terms} if unknown_terms else {}),
                 "evidence_ids": evidence_ids[:50],
                 "latency_ms": round((time.time() - start_time) * 1000, 2),
             }

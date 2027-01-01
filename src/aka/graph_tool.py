@@ -12,6 +12,7 @@ Dependency Direction:
 """
 
 from difflib import SequenceMatcher
+import re
 import sqlite3
 from typing import Any, Dict, List, Optional, Set, Tuple
 import networkx as nx
@@ -22,6 +23,10 @@ from aka.tracing import traceable
 
 
 class GraphTool:
+    # Fields reported for each application and dependency
+    node_fields: Tuple[str, ...] = ("name", "criticality", "lifecycle_status", "hosting", "business_unit")
+    edge_fields: Tuple[str, ...] = ("dependency_type", "data_classification")
+
     def __init__(self, db_path: Optional[str] = None):
         self.db_path = db_path
         self.graph: nx.DiGraph = nx.DiGraph()
@@ -105,8 +110,13 @@ class GraphTool:
         contained_matches = []
         for app_id, meta in self.app_metadata.items():
             name = meta["name"]
-            if name.lower() in q_lower or app_id.lower() in q_lower:
-                contained_matches.append((len(name), app_id, name))
+            # Whole words only, so that a short name like "web" does not match "website"
+            found = [
+                label for label in (name, meta.get("slug"), app_id)
+                if label and re.search(rf"(?<!\w){re.escape(label.lower())}(?!\w)", q_lower)
+            ]
+            if found:
+                contained_matches.append((max(map(len, found)), app_id, name))
         if contained_matches:
             # Sort by longest matching name to avoid partial collisions
             contained_matches.sort(key=lambda x: x[0], reverse=True)
@@ -134,7 +144,9 @@ class GraphTool:
         for app_id, meta in self.app_metadata.items():
             name = meta["name"]
             # Check ratio with name and substrings
-            ratio1 = SequenceMatcher(None, q_lower, name.lower()).ratio()
+            ratio1 = max(
+                SequenceMatcher(None, q_lower, label.lower()).ratio() for label in (name, meta.get("slug")) if label
+            )
             # Bonus for substring containment
             if q_lower in name.lower():
                 ratio1 = max(ratio1, 0.88)
@@ -144,7 +156,7 @@ class GraphTool:
         top_candidates = [
             {"id": s[1], "name": s[2], "score": round(s[0], 3)}
             for s in scores if s[0] >= 0.50
-        ][:5]
+        ][:10]
 
         if not top_candidates or top_candidates[0]["score"] < 0.60:
             return {
@@ -161,14 +173,16 @@ class GraphTool:
             and top_candidates[0]["score"] >= 0.70
             and (top_candidates[0]["score"] - top_candidates[1]["score"]) < 0.08
         ):
+            # Offer every application that matches about as well as the best one
+            close = [c for c in top_candidates if top_candidates[0]["score"] - c["score"] < 0.08]
             return {
                 "status": "ambiguous",
                 "app_id": None,
                 "app_name": None,
-                "candidates": top_candidates[:3],
+                "candidates": close,
                 "message": (
                     f"Ambiguous application name '{query}'. Multiple candidates matched: "
-                    + ", ".join([f"{c['name']} ({c['id']})" for c in top_candidates[:3]])
+                    + ", ".join([f"{c['name']} ({c['id']})" for c in close])
                 ),
             }
 
@@ -215,21 +229,13 @@ class GraphTool:
                         "dependent_app_id": node,
                         "dependent_app_name": self.app_metadata[node]["name"],
                         "relies_on_app_id": pred,
-                        "dependency_type": edge_data.get("dependency_type", "unknown"),
-                        "data_classification": edge_data.get("data_classification", "unknown"),
+                        **{field: edge_data.get(field, "unknown") for field in self.edge_fields},
                     })
 
         results = []
         for nid in sorted(impacted_nodes):
             meta = self.app_metadata[nid]
-            results.append({
-                "id": nid,
-                "name": meta["name"],
-                "criticality": meta["criticality"],
-                "lifecycle_status": meta["lifecycle_status"],
-                "hosting": meta["hosting"],
-                "business_unit": meta["business_unit"],
-            })
+            results.append({"id": nid, **{field: meta[field] for field in self.node_fields}})
 
         return {
             "root_app_id": target_id,
@@ -259,14 +265,7 @@ class GraphTool:
         results = []
         for nid in sorted(dep_nodes):
             meta = self.app_metadata[nid]
-            results.append({
-                "id": nid,
-                "name": meta["name"],
-                "criticality": meta["criticality"],
-                "lifecycle_status": meta["lifecycle_status"],
-                "hosting": meta["hosting"],
-                "business_unit": meta["business_unit"],
-            })
+            results.append({"id": nid, **{field: meta[field] for field in self.node_fields}})
 
         return {
             "app_id": source_id,
@@ -306,7 +305,7 @@ class GraphTool:
         }
 
     @traceable("lifecycle_risk", run_type="tool")
-    def lifecycle_risk(self, role: str = "architect") -> Dict[str, Any]:
+    def lifecycle_risk(self, role: str = "architect", status: Optional[str] = None) -> Dict[str, Any]:
         """Rank applications at or near End-of-Life that have critical (Tier 1 or Tier 2) dependents.
         Dependents = applications that depend on this app (in-degree in forward graph).
         For viewer role: Criticality tiers MUST NOT be exposed (dependent counts only).
@@ -326,7 +325,9 @@ class GraphTool:
                OR (end_of_life_date IS NOT NULL AND end_of_life_date <= '2027-11-15')
             """
         )
-        candidate_apps = [dict(r) for r in cursor.fetchall()]
+        candidate_apps = [
+            dict(r) for r in cursor.fetchall() if status is None or r["lifecycle_status"] == status
+        ]
         conn.close()
 
         ranked_risks = []
@@ -344,7 +345,8 @@ class GraphTool:
                     critical_dependents.append(dep_id)
                 all_dependents_list.append(dep_id)
 
-            if critical_dependents or dependents:
+            # Asking for one status means all of its applications, including those nothing depends on
+            if dependents or status:
                 record: Dict[str, Any] = {
                     "app_id": app_id,
                     "app_name": app["name"],
@@ -377,6 +379,7 @@ class GraphTool:
         return {
             "as_of_date": as_of,
             "role": role,
+            "lifecycle_status_filter": status or "none (at or near end-of-life)",
             "total_at_risk_applications": len(ranked_risks),
             "evidence_ids": all_evidence_ids[:20],
             "risk_ranking": ranked_risks,
@@ -420,8 +423,7 @@ class GraphTool:
                     "from_app_name": self.app_metadata[u]["name"],
                     "to_app_id": v,
                     "to_app_name": self.app_metadata[v]["name"],
-                    "dependency_type": edge_data.get("dependency_type", "unknown"),
-                    "data_classification": edge_data.get("data_classification", "unknown"),
+                    **{field: edge_data.get(field, "unknown") for field in self.edge_fields},
                 })
             return {
                 "source": res_a["app_name"],

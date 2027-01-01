@@ -94,3 +94,20 @@ def test_role_restricted_columns_access_denied(sql_tool):
     with pytest.raises(AccessDeniedError):
         sql_tool.validate_and_rewrite("SELECT id, name FROM applications WHERE criticality = 'Tier 1'", role="viewer")
 
+
+
+def test_excluding_a_value_the_data_never_records_is_undeterminable():
+    from aka.answer import AnswerSynthesizer
+    from aka.sql_tool import SQLTool
+
+    template = (
+        "SELECT a.id FROM applications a WHERE a.id NOT IN (SELECT at.app_id FROM app_technologies at "
+        "JOIN technologies t ON t.id = at.tech_id WHERE t.name LIKE '%{}%')"
+    )
+    unknown = SQLTool().execute_sql(template.format("OpenTelemetry"), is_direct_sql=True)
+    assert unknown["rows"] == [] and unknown["terms_not_in_data"] == ["OpenTelemetry"]
+    answer = AnswerSynthesizer().synthesize_answer("Who lacks it?", "sql", {"sql_result": unknown})
+    assert "cannot be determined" in answer
+
+    known = SQLTool().execute_sql(template.format("PostgreSQL"), is_direct_sql=True)
+    assert known["rows"] and "terms_not_in_data" not in known

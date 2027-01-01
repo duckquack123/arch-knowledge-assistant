@@ -1,0 +1,3186 @@
+{
+ "source": "https://gitlab.com/gitlab-com/runbooks",
+ "commit": "3b4b0ef0b5b54cd6c36a8e8a279cd71e381967d4",
+ "retrieved": "2027-01-01",
+ "license": "MIT, Copyright (c) 2011-2026 GitLab, Inc. (see gitlab_LICENSE.txt)",
+ "services": [
+  {
+   "slug": "amp",
+   "name": "Amp",
+   "tier": "inf",
+   "owner_team": "cells_infrastructure",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "api",
+   "name": "GitLab API",
+   "tier": "sv",
+   "owner_team": "api",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 5
+  },
+  {
+   "slug": "apt-mirror",
+   "name": "Internal apt mirror",
+   "tier": "inf",
+   "owner_team": "fleet_management",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "argocd",
+   "name": "ArgoCD",
+   "tier": "inf",
+   "owner_team": "fleet_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "atlantis",
+   "name": "Atlantis",
+   "tier": "inf",
+   "owner_team": "fleet_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "autoflow-gke",
+   "name": "AutoFlow (Runway)",
+   "tier": "sv",
+   "owner_team": "workflow_engine",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "environment-gke",
+   "name": "Environment (Runway)",
+   "tier": "sv",
+   "owner_team": "environment",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "trigger-gke",
+   "name": "Trigger (Runway)",
+   "tier": "sv",
+   "owner_team": "trigger",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "catalog-gke",
+   "name": "Catalog (Runway)",
+   "tier": "sv",
+   "owner_team": "catalog",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "events-platform-gke",
+   "name": "Events Platform (Runway)",
+   "tier": "sv",
+   "owner_team": "events_platform",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "policy-platform-gke",
+   "name": "Policy Platform (Runway)",
+   "tier": "sv",
+   "owner_team": "policy_management",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-db-policy-platform-gke",
+   "name": "Policy Platform GKE Database (Postgres)",
+   "tier": "db",
+   "owner_team": "policy_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "backup-restore-testing",
+   "name": "Backup & Restore Testing",
+   "tier": "inf",
+   "owner_team": "tenant_services",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "blackbox",
+   "name": "Blackbox Exporters",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pmdb-dist-svc",
+   "name": "PMDB distribution service",
+   "tier": "sv",
+   "owner_team": "composition_analysis",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pmdb-dist-svc-gke",
+   "name": "PMDB distribution service (GKE)",
+   "tier": "sv",
+   "owner_team": "composition_analysis",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "build-tooling",
+   "name": "Distribution Build Tooling",
+   "tier": "inf",
+   "owner_team": "build",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "release-tooling",
+   "name": "Delivery Release Tooling",
+   "tier": "inf",
+   "owner_team": "release-and-deploy",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "cells-rails-feature-flags",
+   "name": "Cells Rails Feature Flags (Global Hub and Membrane)",
+   "tier": "sv",
+   "owner_team": "release-and-deploy",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "camoproxy",
+   "name": "Camoproxy",
+   "tier": "sv",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "charts-e2e-testing",
+   "name": "Charts and Operator E2E Testing",
+   "tier": "inf",
+   "owner_team": "application_lifecycle",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "clickhouse",
+   "name": "ClickHouse Cloud",
+   "tier": "inf",
+   "owner_team": "clickhouse",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "console",
+   "name": "Console Access",
+   "tier": "sv",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "consul",
+   "name": "Consul",
+   "tier": "inf",
+   "owner_team": "fleet_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "contributors",
+   "name": "contributors.gitlab.com",
+   "tier": "sv",
+   "owner_team": "developer_relations",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "db-benchmarking",
+   "name": "Database Benchmarking",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dblab",
+   "name": "Database Lab (postgres.ai)",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-audit",
+   "name": "Dedicated Audit",
+   "tier": "inf",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-backups",
+   "name": "Dedicated Backups",
+   "tier": "stor",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-common",
+   "name": "Dedicated Common",
+   "tier": "inf",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-geo-tracking-postgres",
+   "name": "Dedicated Geo Tracking Postgres",
+   "tier": "db",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-lb",
+   "name": "Dedicated Load Balancing",
+   "tier": "lb",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-logging",
+   "name": "Dedicated Logging",
+   "tier": "inf",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-nat",
+   "name": "Dedicated NAT",
+   "tier": "inf",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-networking",
+   "name": "Dedicated Networking",
+   "tier": "inf",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-provisioning",
+   "name": "Dedicated Provisioning",
+   "tier": "inf",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-rails-postgres",
+   "name": "Dedicated Rails Postgres",
+   "tier": "db",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-rds",
+   "name": "Dedicated RDS",
+   "tier": "db",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dedicated-secrets",
+   "name": "Dedicated Secrets",
+   "tier": "inf",
+   "owner_team": "environment_automation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "docs-website",
+   "name": "docs.gitlab.com",
+   "tier": "sv",
+   "owner_team": "technical_writing",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "errortracking",
+   "name": "ErrorTracking",
+   "tier": "sv",
+   "owner_team": "platform_insights",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "tracing",
+   "name": "Distributed Tracing",
+   "tier": "sv",
+   "owner_team": "platform_insights",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "customersdot",
+   "name": "CustomersDot",
+   "tier": "sv",
+   "owner_team": "fulfillment_platform",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "data-insights-platform",
+   "name": "Data Insights Platform",
+   "tier": "sv",
+   "owner_team": "platform_insights",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "nats",
+   "name": "NATS",
+   "tier": "sv",
+   "owner_team": "platform_insights",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "siphon",
+   "name": "Siphon",
+   "tier": "inf",
+   "owner_team": "platform_insights",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "siphon-iceberg",
+   "name": "Siphon to Iceberg (CDC to Snowflake)",
+   "tier": "inf",
+   "owner_team": "data-analytics",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "sitespeed",
+   "name": "Sitespeed (Runway)",
+   "tier": "inf",
+   "owner_team": "performance_enablement",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "external_license_db",
+   "name": "External License DB",
+   "tier": "sv",
+   "owner_team": "composition_analysis",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dependency_firewall",
+   "name": "Dependency Firewall",
+   "tier": "sv",
+   "owner_team": "dependency_firewall",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "ext-pvs",
+   "name": "External Pipeline Validation Service",
+   "tier": "inf",
+   "owner_team": "trust_and_safety",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "forum",
+   "name": "forum.gitlab.com",
+   "tier": "sv",
+   "owner_team": "developer_relations",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "kube",
+   "name": "Kubernetes",
+   "tier": "inf",
+   "owner_team": "fleet_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "logging",
+   "name": "Logging",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "search",
+   "name": "Global Search",
+   "tier": "inf",
+   "owner_team": "global_search",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "zoekt",
+   "name": "Exact code search",
+   "tier": "inf",
+   "owner_team": "global_search",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "web",
+   "name": "GitLab.com Web",
+   "tier": "sv",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 5
+  },
+  {
+   "slug": "haproxy",
+   "name": "HAProxy on Kubernetes",
+   "tier": "lb",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "google-cloud-storage",
+   "name": "Google Cloud Storage",
+   "tier": "inf",
+   "owner_team": "tenant_services",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "git",
+   "name": "Git Access",
+   "tier": "sv",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 5
+  },
+  {
+   "slug": "gitaly",
+   "name": "Gitaly",
+   "tier": "stor",
+   "owner_team": "gitaly",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "gitway",
+   "name": "gitway",
+   "tier": "sv",
+   "owner_team": "gitaly",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "http-router",
+   "name": "Cloudflare HTTP Router",
+   "tier": "lb",
+   "owner_team": "cells_infrastructure",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "ai-gateway",
+   "name": "AI Gateway",
+   "tier": "sv",
+   "owner_team": "ai_core_infra",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "duo-workflow-svc",
+   "name": "Duo Workflow Service",
+   "tier": "sv",
+   "owner_team": "ai_core_infra",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "duo-agent-platform",
+   "name": "Duo Agent Platform",
+   "tier": "sv",
+   "owner_team": "agent_execution",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "mcp-server",
+   "name": "GitLab MCP Server",
+   "tier": "sv",
+   "owner_team": "agent_execution",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "mailgun",
+   "name": "Mailgun",
+   "tier": "sv",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "mailroom",
+   "name": "Mailroom Incoming Mail Service",
+   "tier": "sv",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "web-pages",
+   "name": "GitLab Pages",
+   "tier": "sv",
+   "owner_team": "planner_intelligence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 0
+  },
+  {
+   "slug": "pgbouncer",
+   "name": "PGBouncer Primary Database Pool",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pgbouncer-registry",
+   "name": "Registry PGBouncer Primary Database Pool",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pgbouncer-ci",
+   "name": "CI PGBouncer Primary Database Pool",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pgbouncer-sec",
+   "name": "Sec PGBouncer Primary Database Pool",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "patroni",
+   "name": "Postgres (Patroni)",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "patroni-registry",
+   "name": "Registry Postgres (Patroni)",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "patroni-ci",
+   "name": "CI Postgres (Patroni)",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "patroni-sec",
+   "name": "Sec Postgres (Patroni)",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "org-mover",
+   "name": "Org Mover",
+   "tier": "inf",
+   "owner_team": "transport",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "packhorse",
+   "name": "Packhorse",
+   "tier": "sv",
+   "owner_team": "gitaly",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pingdom",
+   "name": "Pingdom",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "plantuml",
+   "name": "PlantUML",
+   "tier": "sv",
+   "owner_team": "planner_intelligence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "postgres-archive",
+   "name": "Postgres DR Archive",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "postgres-dr-delayed",
+   "name": "Postgres DR Delayed Replica",
+   "tier": "db",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "psql-timings",
+   "name": "PSQL Timings",
+   "tier": "inf",
+   "owner_team": "database_excellence",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "monitoring",
+   "name": "Monitoring",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "topology-rest",
+   "name": "Topology Service Rest",
+   "tier": "sv",
+   "owner_team": "cells_infrastructure",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "topology-grpc",
+   "name": "Topology Service gRPC",
+   "tier": "sv",
+   "owner_team": "cells_infrastructure",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "topology-spanner",
+   "name": "Topology Service Cloud Spanner",
+   "tier": "db",
+   "owner_team": "cells_infrastructure",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis",
+   "name": "Persistent Redis",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "example-service-eks",
+   "name": "Example Runway EKS Service",
+   "tier": "sv",
+   "owner_team": "runway",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "example-service-gke",
+   "name": "Example Runway GKE Service",
+   "tier": "sv",
+   "owner_team": "runway",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-db-dx-observer",
+   "name": "Observer Database (Postgres)",
+   "tier": "db",
+   "owner_team": "development_health",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-db-example",
+   "name": "Example Runway-managed Postgres",
+   "tier": "db",
+   "owner_team": "runway",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-db-sahand-eks-test",
+   "name": "Test Runway-managed Postgres (RDS)",
+   "tier": "db",
+   "owner_team": "runway",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-redis-example",
+   "name": "Example Runway-managed Redis",
+   "tier": "db",
+   "owner_team": "runway",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "rate-limiting",
+   "name": "Application Rate Limiting",
+   "tier": "sv",
+   "owner_team": "tenant_controls",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-pubsub",
+   "name": "Redis Pub/Sub",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-actioncable",
+   "name": "Redis ActionCable",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-shared-state",
+   "name": "Redis Cluster SharedState",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-feature-flag",
+   "name": "Redis Cluster Feature Flag",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-cache",
+   "name": "Redis Cluster Cache",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-ratelimiting",
+   "name": "Redis Cluster RateLimiting",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-registry",
+   "name": "Redis Cluster Registry",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-chat-cache",
+   "name": "Redis Cluster Chat Cache",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-database-lb",
+   "name": "Redis Cluster Database Loadbalancing",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-repo-cache",
+   "name": "Redis Cluster Repo Cache",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-sessions",
+   "name": "Redis Cluster Sessions",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-sidekiq",
+   "name": "Redis Sidekiq",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-cluster-queues-meta",
+   "name": "Redis Cluster Queues Meta",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "memorystore-ops-gitlab-valkey",
+   "name": "Memorystore Valkey for ops.gitlab.net",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "memorystore-redis-concurrency-limit",
+   "name": "Memorystore Redis Concurrency Limit",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "memorystore-redis-tracechunks",
+   "name": "Memorystore Redis TraceChunks",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "memorystore-redis-sk-quarantine",
+   "name": "Memorystore Redis Sidekiq Quarantine",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "redis-registry-cache",
+   "name": "Redis Registry Cache",
+   "tier": "db",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "registry",
+   "name": "Container Registry",
+   "tier": "sv",
+   "owner_team": "container_registry",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 1
+  },
+  {
+   "slug": "runway",
+   "name": "Runway Platform",
+   "tier": "inf",
+   "owner_team": "runway",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-dev",
+   "name": "Runway (Development)",
+   "tier": "inf",
+   "owner_team": "runway",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "nat",
+   "name": "NAT",
+   "tier": "inf",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "sentry",
+   "name": "Monitoring",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "sidekiq",
+   "name": "Sidekiq Background Jobs",
+   "tier": "sv",
+   "owner_team": "tenant_services",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 0
+  },
+  {
+   "slug": "sqlmesh-catalog",
+   "name": "SQLMesh Catalog",
+   "tier": "db",
+   "owner_team": "observability",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "cloud-cost-analysis",
+   "name": "Cloud Cost Analysis (SQLMesh Catalog)",
+   "tier": "db",
+   "owner_team": "cloud_cost_utilization",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "docs-analytics",
+   "name": "docs.gitlab.com Analytics (SQLMesh Catalog)",
+   "tier": "db",
+   "owner_team": "digital_experience",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "version",
+   "name": "version.gitlab.com",
+   "tier": "sv",
+   "owner_team": "analytics_instrumentation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "events-exporter",
+   "name": "Events Exporter",
+   "tier": "sv",
+   "owner_team": "analytics_instrumentation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "lore",
+   "name": "Lore",
+   "tier": "sv",
+   "owner_team": "analytics_instrumentation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "eventsdot",
+   "name": "eventsdot",
+   "tier": "sv",
+   "owner_team": "analytics_instrumentation",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "hackystack",
+   "name": "Hackystack",
+   "tier": "inf",
+   "owner_team": "corpsec",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "charter",
+   "name": "Charter",
+   "tier": "sv",
+   "owner_team": "security_platforms_and_architecture",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "sage-mcp-server",
+   "name": "SAGE MCP Server",
+   "tier": "sv",
+   "owner_team": "security_platforms_and_architecture",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "about",
+   "name": "about.gitlab.com",
+   "tier": "sv",
+   "owner_team": "digital_experience",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "design",
+   "name": "design.gitlab.com",
+   "tier": "sv",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pubsub",
+   "name": "Pubsub for Logging",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "ci-orchestration",
+   "name": "CI Orchestration",
+   "tier": "sv",
+   "owner_team": "pipeline_execution",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "ci-runners",
+   "name": "CI Runners",
+   "tier": "sv",
+   "owner_team": "runners_platform",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 0
+  },
+  {
+   "slug": "dejavu",
+   "name": "D\u00e9j\u00e0 Vu",
+   "tier": "sv",
+   "owner_team": "runners_platform",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "stackdriver",
+   "name": "Stackdriver Metrics",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "cloudflare",
+   "name": "Cloudflare Web Application Firewall",
+   "tier": "lb",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "vault",
+   "name": "Hashicorp Vault for Infrastructure",
+   "tier": "inf",
+   "owner_team": "fleet_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "teleport",
+   "name": "Teleport Access Platform",
+   "tier": "inf",
+   "owner_team": "infrasec_team",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "jaeger",
+   "name": "Jaeger",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "woodhouse",
+   "name": "Woodhouse",
+   "tier": "sv",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "woodhouse-slack",
+   "name": "Woodhouse Slack bot",
+   "tier": "sv",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "kas",
+   "name": "GitLab Relay (KAS)",
+   "tier": "sv",
+   "owner_team": "workflow_engine",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "websockets",
+   "name": "Websockets",
+   "tier": "sv",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "ai-assisted",
+   "name": "AI-Assisted",
+   "tier": "sv",
+   "owner_team": "dap_adoption",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "cloud-sql",
+   "name": "Google Cloud SQL",
+   "tier": "inf",
+   "owner_team": "database_excellence",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "external-dns",
+   "name": "ExternalDNS",
+   "tier": "sv",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "gitlab-com-artifact-registry",
+   "name": "Artifact Registry",
+   "tier": "inf",
+   "owner_team": "release-and-deploy",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "gitlab-com-pkgs",
+   "name": "Package GCS Bucket",
+   "tier": "inf",
+   "owner_team": "application_lifecycle",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pulp",
+   "name": "Pulp (pulp.pre.gitlab.net)",
+   "tier": "inf",
+   "owner_team": "build",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "internal-api",
+   "name": "GitLab Internal API",
+   "tier": "sv",
+   "owner_team": "api",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": 5
+  },
+  {
+   "slug": "switchboard",
+   "name": "Switchboard",
+   "tier": "sv",
+   "owner_team": "switchboard",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "ops-gitlab-net",
+   "name": "ops.gitlab.net",
+   "tier": "sv",
+   "owner_team": "fleet_management",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dev-gitlab-org",
+   "name": "dev.gitlab.org",
+   "tier": "sv",
+   "owner_team": "release-and-deploy",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "istio",
+   "name": "Istio",
+   "tier": "inf",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "gitlab-static",
+   "name": "gitlab-static.net zone hosted on Cloudflare",
+   "tier": "inf",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "omnibus",
+   "name": "GitLab Omnibus Package",
+   "tier": "inf",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "memorystore",
+   "name": "Google Cloud Memorystore",
+   "tier": "inf",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "mimir",
+   "name": "Grafana Mimir",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "glgo",
+   "name": "Identity layer service for the Google Cloud integration",
+   "tier": "sv",
+   "owner_team": "container_registry",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "token-rotation-management",
+   "name": "Token rotation management",
+   "tier": "inf",
+   "owner_team": "security_operations",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "pd-event-logger-7760xa",
+   "name": "Logs PagerDuty incident events to ElasticSearch",
+   "tier": "inf",
+   "owner_team": "reliability_unowned",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "wiz-runtime-sensor",
+   "name": "Wiz Sensor",
+   "tier": "inf",
+   "owner_team": "infrasec_team",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "secret-detection",
+   "name": "Detects secret leaks in the given payloads",
+   "tier": "sv",
+   "owner_team": "secret_detection",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "sast-service",
+   "name": "SAST Scanner Service for SAST in the IDE",
+   "tier": "sv",
+   "owner_team": "static_analysis",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "spamcheck",
+   "name": "Spamcheck Service",
+   "tier": "sv",
+   "owner_team": "authorization",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "engineering-portal",
+   "name": "Engineering Portal",
+   "tier": "sv",
+   "owner_team": "cloud_cost_utilization",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "ledger",
+   "name": "Ledger",
+   "tier": "sv",
+   "owner_team": "cloud_cost_utilization",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "glql",
+   "name": "GitLab Query Language (GLQL)",
+   "tier": "inf",
+   "owner_team": "platform_insights",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "data-server-rebuild-ansible",
+   "name": "Data-Server Rebuild Ansible",
+   "tier": "sv",
+   "owner_team": "data-analytics",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "repository-mirroring",
+   "name": "Repository Mirroring",
+   "tier": "sv",
+   "owner_team": "source_code",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "workhorse",
+   "name": "Workhorse",
+   "tier": "sv",
+   "owner_team": "source_code",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "incident-io",
+   "name": "Incident.io",
+   "tier": "inf",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "inc-automate",
+   "name": "Incident Automation (inc-automate)",
+   "tier": "sv",
+   "owner_team": "networking_and_incident_management",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "secret-revocation",
+   "name": "Secret Revocation",
+   "tier": "sv",
+   "owner_team": "secret_detection",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "secret-revc-worker",
+   "name": "Secret Revocation Worker",
+   "tier": "sv",
+   "owner_team": "secret_detection",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "workspaces",
+   "name": "Remote Development Workspaces",
+   "tier": "inf",
+   "owner_team": "source_code",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "secrets-manager-gke",
+   "name": "Secrets Manager GKE (OpenBao)",
+   "tier": "sv",
+   "owner_team": "secrets_manager_openbao",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-db-secrets-manager-gke",
+   "name": "Secrets Manager GKE Database (Postgres)",
+   "tier": "db",
+   "owner_team": "secrets_manager_openbao",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-db-smgke-dr",
+   "name": "Secrets Manager GKE DR Clone Database (Postgres)",
+   "tier": "db",
+   "owner_team": "secrets_manager_openbao",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "fleet-management",
+   "name": "Fleet Management",
+   "tier": "inf",
+   "owner_team": "runway",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "tracing-app-ruby",
+   "name": "Distributed Tracing Sample App - Ruby",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "sample-collector",
+   "name": "Distributed Tracing Sample Collector",
+   "tier": "inf",
+   "owner_team": "observability",
+   "has_dashboard": false,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "orbit",
+   "name": "Orbit",
+   "tier": "inf",
+   "owner_team": "context_systems",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "dx-triage-ops",
+   "name": "Triage-ops reactive webhook processor (Runway)",
+   "tier": "inf",
+   "owner_team": "development_health",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "observer",
+   "name": "Development metrics collection",
+   "tier": "inf",
+   "owner_team": "development_health",
+   "has_dashboard": false,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "iam-data-gke-grpc",
+   "name": "IAM Data Access (Runway)",
+   "tier": "sv",
+   "owner_team": "authentication",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "iam-auth-ext-gke",
+   "name": "IAM Auth HTTP (Runway)",
+   "tier": "sv",
+   "owner_team": "authentication",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "iam-auth-gke-grpc",
+   "name": "IAM Auth gRPC (Runway)",
+   "tier": "sv",
+   "owner_team": "authentication",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "artifact-registry-gke",
+   "name": "Artifact Registry (Runway)",
+   "tier": "sv",
+   "owner_team": "artifact_registry",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-db-artifact-registry-gke",
+   "name": "Artifact Registry GKE Database (Postgres)",
+   "tier": "db",
+   "owner_team": "artifact_registry",
+   "has_dashboard": true,
+   "has_logging": true,
+   "has_sre_guide": true,
+   "sla_weighting": null
+  },
+  {
+   "slug": "runway-redis-artifact-registry-gke",
+   "name": "Artifact Registry GKE Redis (Memorystore)",
+   "tier": "db",
+   "owner_team": "artifact_registry",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  },
+  {
+   "slug": "brand-list-validator",
+   "name": "Brand-List Validator (Runway)",
+   "tier": "sv",
+   "owner_team": "artifact_registry",
+   "has_dashboard": true,
+   "has_logging": false,
+   "has_sre_guide": false,
+   "sla_weighting": null
+  }
+ ],
+ "dependencies": [
+  {
+   "source": "ai-assisted",
+   "target": "ai-gateway",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "ai-assisted",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "ai-assisted",
+   "target": "duo-workflow-svc",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "ai-assisted",
+   "target": "sidekiq",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "consul",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "ext-pvs",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "google-cloud-storage",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "kas",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "memorystore-redis-tracechunks",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "pgbouncer",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-actioncable",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-chat-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-database-lb",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-feature-flag",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-queues-meta",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-ratelimiting",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-repo-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-sessions",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-cluster-shared-state",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-pubsub",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "redis-sidekiq",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "search",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "api",
+   "target": "zoekt",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "blackbox",
+   "target": "monitoring",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "blackbox",
+   "target": "prometheus",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "ci-runners",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "cloudflare",
+   "target": "haproxy",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "cloudflare",
+   "target": "nat",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "console",
+   "target": "gitaly",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "console",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "console",
+   "target": "redis",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "customersdot",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "docs-analytics",
+   "target": "sqlmesh-catalog",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "docs-website",
+   "target": "elasticsearch",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "docs-website",
+   "target": "web-pages",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "engineering-portal",
+   "target": "runway",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "errortracking",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "external-dns",
+   "target": "kube",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "consul",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "ext-pvs",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "google-cloud-storage",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "pgbouncer",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "redis",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "redis-cluster-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "git",
+   "target": "redis-sidekiq",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "gitaly",
+   "target": "haproxy",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "gitaly",
+   "target": "redis",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "gitway",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "haproxy",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "haproxy",
+   "target": "git",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "haproxy",
+   "target": "registry",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "haproxy",
+   "target": "web",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "http-router",
+   "target": "haproxy",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "http-router",
+   "target": "nat",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "consul",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "pgbouncer",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "redis",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "redis-cluster-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "internal-api",
+   "target": "redis-sidekiq",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "jaeger",
+   "target": "elasticsearch",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "kas",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "kas",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "kas",
+   "target": "redis",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "ledger",
+   "target": "runway",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "mailroom",
+   "target": "consul",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "mailroom",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "mailroom",
+   "target": "pgbouncer",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "mailroom",
+   "target": "redis",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "mimir",
+   "target": "monitoring",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "monitoring",
+   "target": "cloud-sql",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "nat",
+   "target": "haproxy",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "ops-gitlab-net",
+   "target": "memorystore-ops-gitlab-valkey",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "org-mover",
+   "target": "kube",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "packagecloud",
+   "target": "cloud-sql",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "packagecloud",
+   "target": "kube",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "packagecloud",
+   "target": "memorystore",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "packhorse",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "patroni",
+   "target": "consul",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "patroni-ci",
+   "target": "consul",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "patroni-ci",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "patroni-registry",
+   "target": "consul",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "patroni-sec",
+   "target": "consul",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "patroni-sec",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer-ci",
+   "target": "patroni-ci",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer-ci",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer-registry",
+   "target": "patroni-registry",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer-registry",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer-sec",
+   "target": "patroni-sec",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pgbouncer-sec",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "postgres-archive",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pulp",
+   "target": "cloud-sql",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pulp",
+   "target": "kube",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "pulp",
+   "target": "memorystore",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "rate-limiting",
+   "target": "redis-cluster-ratelimiting",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "registry",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "registry",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "registry",
+   "target": "patroni-registry",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "registry",
+   "target": "pgbouncer-registry",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "registry",
+   "target": "redis-cluster-registry",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "registry",
+   "target": "redis-registry-cache",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "registry",
+   "target": "web",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "runway",
+   "target": "ci-runners",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "runway",
+   "target": "vault",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "secrets-manager-gke",
+   "target": "vault",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "consul",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "ext-pvs",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "google-cloud-storage",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "memorystore-redis-concurrency-limit",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "memorystore-redis-sk-quarantine",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "memorystore-redis-tracechunks",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "pgbouncer",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "redis",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "redis-cluster-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "redis-cluster-database-lb",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "redis-cluster-queues-meta",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "redis-cluster-repo-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "redis-cluster-sessions",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "redis-sidekiq",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "search",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "sidekiq",
+   "target": "zoekt",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "siphon-iceberg",
+   "target": "siphon",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "teleport",
+   "target": "kube",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "tracing",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "clickhouse",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "consul",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "ext-pvs",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "google-cloud-storage",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "pgbouncer",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "postgres",
+   "declared_in": [
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis",
+   "declared_in": [
+    "metrics-catalog",
+    "service-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-actioncable",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-chat-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-database-lb",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-feature-flag",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-queues-meta",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-ratelimiting",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-repo-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-sessions",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-cluster-shared-state",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-pubsub",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "redis-sidekiq",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "search",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web",
+   "target": "zoekt",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "web-pages",
+   "target": "google-cloud-storage",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "websockets",
+   "target": "consul",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "websockets",
+   "target": "gitaly",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "websockets",
+   "target": "patroni",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "websockets",
+   "target": "pgbouncer",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "websockets",
+   "target": "redis",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "websockets",
+   "target": "redis-cluster-cache",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "websockets",
+   "target": "redis-sidekiq",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "woodhouse",
+   "target": "api",
+   "declared_in": [
+    "metrics-catalog"
+   ]
+  },
+  {
+   "source": "zoekt",
+   "target": "gitaly",
+   "declared_in": [
+    "service-catalog"
+   ]
+  }
+ ]
+}

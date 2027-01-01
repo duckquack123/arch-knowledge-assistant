@@ -2,7 +2,17 @@
 
 Natural-language Q&A over enterprise architecture knowledge: an application inventory (SQL), a dependency graph, and governance standards (RAG). Answers cite application, technology and policy-clause IDs and respect role-based access.
 
-> **Prototype.** Applications, owners, dependencies and standards are synthetic. Technology versions and support end dates are real ([endoflife.date](https://endoflife.date), MIT). No production experience is claimed.
+> **Prototype.** In the default dataset, applications, owners, dependencies and standards are synthetic. Technology versions and support end dates are real ([endoflife.date](https://endoflife.date), MIT). No production experience is claimed.
+
+## Datasets
+
+| | Synthetic bank | GitLab.com services |
+|---|---|---|
+| Source | Invented (`scripts/generate_data.py`) | Real: [GitLab's public service catalog](https://gitlab.com/gitlab-com/runbooks), MIT |
+| Contents | 150 applications, 463 dependencies, 38 standards clauses | 195 services with owning team and tier, 172 declared dependencies |
+| Shows | Standards, lifecycle and role masking | Failure impact, ownership and monitoring on real data |
+
+GitLab declares dependencies for only 52 of its services, and publishes no lifecycle, criticality, hosting or version data, so the assistant says "not recorded" instead of guessing. This project is not affiliated with GitLab.
 
 ## How it works
 
@@ -18,24 +28,25 @@ question + role -> governance pre-check -> router -> SQL | Graph | RAG | Hybrid 
 
 ## Evaluation
 
-`eval/run_eval.py` runs 42 questions; gold answers come from `eval/build_gold.py`. Pass/fail is computed from `TARGETS` in that file.
+`eval/run_eval.py --dataset synthetic|gitlab` asks 42 questions about the synthetic bank or 24 about GitLab. Gold answers are computed from the data (`eval/build_gold.py`, `eval/build_gold_gitlab.py`), and pass/fail from `TARGETS`.
 
-Latest run (Qwen2.5-7B-Instruct on vLLM, two RTX A6000 GPUs: one for the LLM, one for retrieval):
+Qwen2.5-7B-Instruct on vLLM, two GPUs (one for the LLM, one for retrieval):
 
-| Metric | Result | Target | |
+| Metric | Synthetic | GitLab, first run | Target |
 |---|---|---|---|
-| Routing accuracy | 92.9% | >= 85% | Pass |
-| Evidence recall | 84.2% | >= 80% | Pass |
-| Correct refusals | 100% | 100% | Pass |
-| Restricted field leaks | 0% | 0% | Pass |
-| Fallback rate | 0% | 0% | Pass |
-| Citation grounding | 99.6% | 100% | Fail |
-| Answer correctness (LLM judge) | 63.1% | >= 85% | Fail |
-| Citation presence | 61.1% | >= 90% | Fail |
-| Over-refusal | 16.7% | <= 5% | Fail |
-| Median / P95 latency | 5.6 s / 17.4 s | <= 1 s / <= 3 s | Fail |
+| Routing accuracy | 95.2% | 91.7% | >= 85% |
+| Answer correctness (LLM judge) | 81.0% | 79.2% | >= 85% |
+| Fact check (computed, no LLM) | - | 83.3% | - |
+| Evidence recall | 91.4% | 86.7% | >= 80% |
+| Citation presence | 94.4% | 63.2% | >= 90% |
+| Citation grounding | 100% | 100% | 100% |
+| Correct refusals | 100% | 80.0% | 100% |
+| Over-refusal | 0% | 10.5% | <= 5% |
+| Restricted field leaks | 0% | 0% | 0% |
+| Fallback rate | 0% | 0% | 0% |
+| Median / P95 latency | 5.4 s / 16.3 s | 3.7 s / 6.1 s | <= 1 s / <= 3 s |
 
-**Main known failures:** for questions with 100+ matching applications, the LLM lists items until it reaches its 600-token answer limit instead of giving the total and a short sample. It also refuses 6 answerable questions. Details: `eval/results.md`.
+The prompts were tuned on the synthetic questions. The GitLab questions were written before the assistant had been run on that data, so their first run is the fairer estimate for new questions. The judge is the same 7B model and misgrades some answers. Details: `eval/results.md`, `eval/results_gitlab.md`.
 
 ## Tracing (optional)
 
@@ -43,7 +54,7 @@ Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env` to record each qu
 
 ## Limitations
 
-- Synthetic data; 42-question evaluation set.
+- Small evaluation sets (42 and 24 questions), mostly synthetic data.
 - Roles come from a UI dropdown, with no real authentication.
 - No live CMDB integration.
 - The router can misclassify ambiguous queries.
@@ -57,10 +68,11 @@ cp .env.example .env
 
 python scripts/generate_data.py      # synthetic data
 python scripts/build_index.py        # RAG index
+python scripts/build_gitlab_db.py    # real GitLab dataset (from the committed snapshot)
 pytest -v                            # tests
 
 bash scripts/serve_llm.sh            # vLLM server (needs a GPU; deps in requirements-serve.txt)
-python eval/run_eval.py              # benchmark (--allow-fallback runs without the LLM)
+python eval/run_eval.py              # benchmark (--dataset gitlab; --allow-fallback runs without the LLM)
 streamlit run app/streamlit_app.py   # UI
 ```
 

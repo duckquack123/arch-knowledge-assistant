@@ -6,11 +6,13 @@ the full evidence.
 import copy
 import json
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 # Bulky fields the answer does not need: IDs are repeated in the rows, and the edge list of a
 # blast radius is several times larger than the impacted applications themselves.
 AUXILIARY_FIELDS = ("dependency_edges", "evidence_ids", "executed_sql", "latency_ms")
+# Lists that support an answer rather than being the answer
+CONTEXT_LISTS = ("clauses", "steps")
 MAX_NESTED_ITEMS = 5
 
 _TOKEN_PIECES = re.compile(r"\d|[A-Za-z]+|[^\w\s]+|_")
@@ -40,6 +42,28 @@ def _shorten_nested_lists(row: Any) -> Any:
         else:
             short[key] = value
     return short
+
+
+def list_totals(evidence: Dict[str, Any], min_items: int, max_items: Optional[int] = None) -> List[str]:
+    """Describe row lists with more than min_items (and at most max_items) rows, because the LLM cannot count them reliably.
+
+    SQL joins can repeat an application once per technology, so distinct IDs are reported too.
+    """
+    totals = []
+    for section in evidence.values():
+        if not isinstance(section, dict):
+            continue
+        for key, rows in section.items():
+            if key in AUXILIARY_FIELDS or not isinstance(rows, list) or len(rows) <= min_items:
+                continue
+            if max_items is not None and len(rows) > max_items:
+                continue
+            if key in CONTEXT_LISTS or not isinstance(rows[0], dict):
+                continue
+            ids = {row.get("id") or row.get("app_id") for row in rows} - {None}
+            distinct = f" covering {len(ids)} distinct IDs" if ids and len(ids) < len(rows) else ""
+            totals.append(f"{key} has {len(rows)} records{distinct}")
+    return totals
 
 
 def fit_evidence(evidence: Dict[str, Any], max_tokens: int) -> Tuple[str, List[str]]:

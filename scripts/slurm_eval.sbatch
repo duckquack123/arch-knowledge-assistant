@@ -61,4 +61,7 @@ if ! curl -sf "${VLLM_BASE_URL}/models" | grep -q "\"${MODEL}\""; then
     echo "vLLM not ready after ${STARTUP_TIMEOUT_S}s. Last log lines:"; tail -n 40 "$VLLM_LOG"; exit 1
 fi
 
-CUDA_VISIBLE_DEVICES=1 "$APP_PYTHON" eval/run_eval.py "$@"
+# Each dataset has its own questions and report
+for dataset in ${EVAL_DATASETS:-synthetic gitlab}; do
+    CUDA_VISIBLE_DEVICES=1 "$APP_PYTHON" eval/run_eval.py --dataset "$dataset" "$@"
+done

@@ -11,7 +11,7 @@ from aka.tracing import traceable
 
 logger = logging.getLogger(__name__)
 
-RouteType = Literal["sql", "graph", "rag", "hybrid", "out_of_scope"]
+RouteType = Literal["sql", "graph", "rag", "hybrid", "not_recorded", "out_of_scope"]
 
 ToolNameType = Literal[
     "sql_query",
@@ -53,10 +53,11 @@ Available Routes:
 1. "graph":
    - Use for dependency mapping, failure impact, upstream systems, shortest dependency path, or lifecycle dependency risk.
    - Tools:
-     * downstream_impact(app: str, depth: Optional[int] = None)
-     * upstream_dependencies(app: str, depth: Optional[int] = None)
+     * downstream_impact(app: str, depth: Optional[int] = None): applications that depend ON `app`; what breaks if `app` fails
+     * upstream_dependencies(app: str, depth: Optional[int] = None): applications that `app` itself depends on, relies on or needs
+     * For both, set depth to 1 only if the question asks for direct links only. Otherwise omit depth.
      * shortest_dependency_path(source_app: str, target_app: str)
-     * lifecycle_risk()
+     * lifecycle_risk(status: Optional["Retire"] = None): at-risk applications (retiring, or at or near end-of-life) ranked by how many applications depend on them. Use it only when the question asks about dependents; use sql for plain status or date filters. Set status to "Retire" only if the question is about retiring applications
      * apps_by_technology(tech_name: str)
 2. "sql":
    - Use for structured quantitative queries, counts, business unit breakdowns, hosting distribution, lifecycle filtering, or database searches.
@@ -94,6 +95,14 @@ ROUTER_FEW_SHOTS = [
         },
     },
     {
+        "question": "Which systems does Reporting Data Warehouse rely on, directly or indirectly?",
+        "response": {
+            "route": "graph",
+            "tools": [{"name": "upstream_dependencies", "args": {"app": "Reporting Data Warehouse"}}],
+            "reasoning_summary": "The question asks what Reporting Data Warehouse itself needs, which is an upstream dependency lookup.",
+        },
+    },
+    {
         "question": "How many applications does each business unit manage?",
         "response": {
             "route": "sql",
@@ -124,7 +133,7 @@ ROUTER_FEW_SHOTS = [
         "question": "Which applications are scheduled for retirement but still have Tier 1 dependents?",
         "response": {
             "route": "graph",
-            "tools": [{"name": "lifecycle_risk", "args": {}}],
+            "tools": [{"name": "lifecycle_risk", "args": {"status": "Retire"}}],
             "reasoning_summary": "Evaluating retirement-stage systems with critical downstream dependents is handled by graph lifecycle risk analysis.",
         },
     },
@@ -156,8 +165,11 @@ ROUTER_FEW_SHOTS = [
 
 
 class Router:
-    def __init__(self):
-        pass
+    def __init__(
+        self, system_prompt: str = ROUTER_SYSTEM_PROMPT, few_shots: Optional[List[Dict[str, Any]]] = None
+    ):
+        self.system_prompt = system_prompt
+        self.few_shots = ROUTER_FEW_SHOTS if few_shots is None else few_shots
 
     def _fallback_heuristic_route(self, question: str) -> RouterOutput:
         """Deterministic rule-based fallback router if LLM endpoint fails or is unreachable."""
@@ -188,7 +200,7 @@ class Router:
         if "lifecycle risk" in q_lower or ("retire" in q_lower and "dependent" in q_lower):
             return RouterOutput(
                 route="graph",
-                tools=[ToolCall(name="lifecycle_risk", args={})],
+                tools=[ToolCall(name="lifecycle_risk", args={"status": "Retire"} if "retir" in q_lower else {})],
                 reasoning_summary="Query requests lifecycle risk ranking of retiring apps with critical dependents.",
             )
 
@@ -235,10 +247,10 @@ class Router:
     def route_query(self, question: str) -> RouterOutput:
         """Route user query via LLM call at temperature 0 with Pydantic validation and 1 retry."""
         few_shots_text = ""
-        for idx, ex in enumerate(ROUTER_FEW_SHOTS, 1):
+        for idx, ex in enumerate(self.few_shots, 1):
             few_shots_text += f"\nExample {idx}:\nQuestion: {ex['question']}\n```json\n{json.dumps(ex['response'], indent=2)}\n```\n"
 
-        system_prompt = ROUTER_SYSTEM_PROMPT + few_shots_text
+        system_prompt = self.system_prompt + few_shots_text
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"Question: {question}\nJSON:"},

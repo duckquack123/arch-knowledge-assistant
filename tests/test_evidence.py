@@ -1,7 +1,7 @@
 """Evidence placed in the prompt must fit the context window without losing totals."""
 import copy
 
-from aka.evidence import estimate_tokens, fit_evidence
+from aka.evidence import estimate_tokens, fit_evidence, list_totals
 from aka.graph_tool import GraphTool
 
 
@@ -28,3 +28,10 @@ def test_cut_list_keeps_top_items_and_reports_total():
     assert '"id":"APP-000"' in text and '"id":"APP-099"' not in text
     assert '"dependent_ids_total":40' in text
     assert len(notes) == 1 and notes[0].endswith("of 100")
+
+
+def test_list_totals_reports_long_lists_and_distinct_ids():
+    rows = [{"id": f"APP-{i // 2:03d}", "tech": i} for i in range(30)]
+    evidence = {"sql_result": {"rows": rows, "evidence_ids": ["APP-000"] * 30}}
+    assert list_totals(evidence, 20) == ["rows has 30 records covering 15 distinct IDs"]
+    assert list_totals(evidence, 30) == []
