@@ -11,6 +11,7 @@ from sqlglot import exp
 from aka.config import settings
 from aka.db import get_connection, get_schema_for_prompt
 from aka.llm import llm_client
+from aka.tracing import traceable
 
 logger = logging.getLogger(__name__)
 
@@ -238,6 +239,7 @@ class SQLTool:
             return match.group(1).strip()
         return response.strip()
 
+    @traceable("sql_query", run_type="tool")
     def execute_sql(
         self,
         question_or_query: str,

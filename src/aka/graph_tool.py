@@ -18,6 +18,7 @@ import networkx as nx
 
 from aka.config import settings
 from aka.db import get_connection
+from aka.tracing import traceable
 
 
 class GraphTool:
@@ -180,6 +181,7 @@ class GraphTool:
             "candidates": [best],
         }
 
+    @traceable("downstream_impact", run_type="tool")
     def downstream_impact(self, app: str, depth: Optional[int] = None) -> Dict[str, Any]:
         """Find all applications that transitively depend on `app` (dependents).
         If `app` fails, these systems are impacted.
@@ -238,6 +240,7 @@ class GraphTool:
             "dependency_edges": edge_details,
         }
 
+    @traceable("upstream_dependencies", run_type="tool")
     def upstream_dependencies(self, app: str, depth: Optional[int] = None) -> Dict[str, Any]:
         """Find systems that `app` depends upon (successors in forward graph)."""
         res = self.resolve_app(app)
@@ -273,6 +276,7 @@ class GraphTool:
             "upstream_applications": results,
         }
 
+    @traceable("apps_by_technology", run_type="tool")
     def apps_by_technology(self, tech_name: str) -> Dict[str, Any]:
         """Find all applications using a specific technology."""
         conn = get_connection(read_only=True, db_path=self.db_path)
@@ -301,6 +305,7 @@ class GraphTool:
             "applications": rows,
         }
 
+    @traceable("lifecycle_risk", run_type="tool")
     def lifecycle_risk(self, role: str = "architect") -> Dict[str, Any]:
         """Rank applications at or near End-of-Life that have critical (Tier 1 or Tier 2) dependents.
         Dependents = applications that depend on this app (in-degree in forward graph).
@@ -377,6 +382,7 @@ class GraphTool:
             "risk_ranking": ranked_risks,
         }
 
+    @traceable("shortest_dependency_path", run_type="tool")
     def shortest_dependency_path(self, a: str, b: str) -> Dict[str, Any]:
         """Find shortest dependency path between application A and B."""
         res_a = self.resolve_app(a)

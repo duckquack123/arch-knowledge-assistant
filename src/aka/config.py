@@ -14,6 +14,15 @@ class Settings(BaseSettings):
     vllm_api_key: str = "dummy"
     llm_model: str = "Qwen/Qwen2.5-7B-Instruct"
     llm_max_retries: int = 0
+    # Evidence share of the context window. With the 8192-token window, the rest covers the
+    # system prompt, the question and the 600-token answer.
+    evidence_max_tokens: int = 6500
+
+    # LangSmith tracing (optional; sends prompts and answers to an external service)
+    langsmith_tracing: bool = False
+    langsmith_api_key: str = ""
+    langsmith_project: str = "arch-knowledge-assistant"
+    langsmith_endpoint: str = "https://api.smith.langchain.com"
 
     # Embeddings & Reranker models
     embedding_model: str = "BAAI/bge-m3"

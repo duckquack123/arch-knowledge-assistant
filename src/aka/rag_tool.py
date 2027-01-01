@@ -21,6 +21,7 @@ from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from aka.config import settings
+from aka.tracing import traceable
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +150,7 @@ class RAGTool:
             logger.warning(f"Reranker failed: {e}. Returning original candidates.")
             return [(idx, 1.0 / (i + 1)) for i, idx in enumerate(candidate_indices[:top_k])]
 
+    @traceable("search_standards", run_type="retriever")
     def search_standards(self, query: str, top_k: int = 5) -> Dict[str, Any]:
         """End-to-end hybrid retrieval over standards documents."""
         if not self.clauses:

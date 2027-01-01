@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from aka.config import settings
 from aka.llm import llm_client
+from aka.tracing import traceable
 
 logger = logging.getLogger(__name__)
 
@@ -230,6 +231,7 @@ class Router:
         output.source = "heuristic"
         return output
 
+    @traceable("route_query")
     def route_query(self, question: str) -> RouterOutput:
         """Route user query via LLM call at temperature 0 with Pydantic validation and 1 retry."""
         few_shots_text = ""

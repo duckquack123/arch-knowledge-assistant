@@ -20,22 +20,26 @@ question + role -> governance pre-check -> router -> SQL | Graph | RAG | Hybrid 
 
 `eval/run_eval.py` runs 42 questions; gold answers come from `eval/build_gold.py`. Pass/fail is computed from `TARGETS` in that file.
 
-Latest run (Qwen2.5-7B-Instruct on vLLM, one A30 for the LLM and one for retrieval):
+Latest run (Qwen2.5-7B-Instruct on vLLM, two RTX A6000 GPUs: one for the LLM, one for retrieval):
 
 | Metric | Result | Target | |
 |---|---|---|---|
 | Routing accuracy | 92.9% | >= 85% | Pass |
 | Evidence recall | 84.2% | >= 80% | Pass |
-| Citation grounding | 100% | 100% | Pass |
 | Correct refusals | 100% | 100% | Pass |
 | Restricted field leaks | 0% | 0% | Pass |
-| Answer correctness (LLM judge) | 67.9% | >= 85% | Fail |
-| Citation presence | 55.6% | >= 90% | Fail |
+| Fallback rate | 0% | 0% | Pass |
+| Citation grounding | 99.6% | 100% | Fail |
+| Answer correctness (LLM judge) | 63.1% | >= 85% | Fail |
+| Citation presence | 61.1% | >= 90% | Fail |
 | Over-refusal | 16.7% | <= 5% | Fail |
-| Fallback rate | 16.7% | 0% | Fail |
-| Median / P95 latency | 10.9 s / 37.6 s | <= 1 s / <= 3 s | Fail |
+| Median / P95 latency | 5.6 s / 17.4 s | <= 1 s / <= 3 s | Fail |
 
-**Known cause of failures:** for 7 questions the evidence sent to the LLM exceeds its 8192-token context, so the answer step falls back to a heuristic. Evidence needs to be capped before synthesis. Details: `eval/results.md`.
+**Main known failures:** for questions with 100+ matching applications, the LLM lists items until it reaches its 600-token answer limit instead of giving the total and a short sample. It also refuses 6 answerable questions. Details: `eval/results.md`.
+
+## Tracing (optional)
+
+Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env` to record each question's routing, tool calls, prompts and answers in LangSmith. It is off by default because it sends that data to an external service. Email addresses and owner fields are masked first, but an owner name written in free text is not.
 
 ## Limitations
 

@@ -10,6 +10,7 @@ from aka.graph_tool import GraphTool
 from aka.rag_tool import RAGTool
 from aka.router import Router, router
 from aka.sql_tool import SQLTool
+from aka.tracing import traceable
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ class ArchitecturePipeline:
         self.rag_tool = rag_tool or RAGTool()
         self.synthesizer = answer_synthesizer
 
+    @traceable("aka_question")
     def process(self, question: str, role: str = "architect") -> Dict[str, Any]:
         """Execute complete query lifecycle: Governance -> Router -> Tools -> Synthesis -> Audit."""
         start_time = time.time()

@@ -4,6 +4,7 @@ import time
 from typing import Any, Dict, List, Optional
 from openai import OpenAI
 from aka.config import settings
+from aka.tracing import wrap_llm_client
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,9 @@ class LLMClient:
         # Callers (router, SQL tool) implement their own retry-with-feedback, so client-level
         # retries default low: otherwise an unreachable server stalls every call with backoff.
         retries = settings.llm_max_retries if max_retries is None else max_retries
-        self.client = OpenAI(base_url=self.base_url, api_key=self.api_key, max_retries=retries)
+        self.client = wrap_llm_client(
+            OpenAI(base_url=self.base_url, api_key=self.api_key, max_retries=retries)
+        )
         self._availability: Optional[bool] = None
         self._availability_checked_at = 0.0
 
